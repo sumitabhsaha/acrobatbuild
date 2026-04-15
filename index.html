@@ -359,6 +359,146 @@
     .use-btn:hover { background:#00796B; }
     .use-btn.copied { background:var(--blue); }
 
+    /* ===== SCREEN 5: CAMPAIGN CREATIVE STUDIO ===== */
+    #s5 { flex-direction:column; overflow:hidden; background:var(--bg); }
+    .camp-head { padding:14px 22px; border-bottom:1px solid var(--border); background:#fff; display:flex; align-items:center; gap:14px; flex-shrink:0; flex-wrap:wrap; }
+    .camp-head h2 { font-size:15px; font-weight:700; color:var(--t1); }
+    .camp-head p { font-size:11px; color:var(--t2); }
+    .camp-ctx { margin-left:auto; text-align:right; }
+    .firefly-badge { background:linear-gradient(135deg,#FA0F00,#FF6B35); color:#fff; font-size:9px; font-weight:700; padding:3px 9px; border-radius:4px; white-space:nowrap; }
+    .semrush-badge { background:linear-gradient(135deg,#FF7A00,#FFAA00); color:#fff; font-size:9px; font-weight:700; padding:3px 9px; border-radius:4px; white-space:nowrap; }
+    .ctabs { display:flex; padding:0 22px; border-bottom:1px solid var(--border); background:#fff; flex-shrink:0; }
+    .ctab { padding:11px 18px; border:none; background:transparent; color:var(--t2); font-size:13px; font-weight:500; cursor:pointer; border-bottom:2px solid transparent; transition:.15s; font-family:inherit; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+    .ctab.active { color:var(--teal); border-bottom-color:var(--teal); font-weight:600; }
+    .ctab:hover:not(.active) { color:var(--t1); }
+    .cbody { flex:1; overflow:hidden; }
+    .cpane { display:none; height:100%; }
+    .cpane.active { display:flex; animation:fadeIn .12s ease; }
+
+    /* Tab 1 — Brief Extraction */
+    #cb1 { flex-direction:row; overflow:hidden; }
+    .brief-left { flex:1; padding:20px; overflow-y:auto; border-right:1px solid var(--border); background:var(--bg); }
+    .brief-right { width:360px; padding:20px; overflow-y:auto; background:var(--bg); flex-shrink:0; }
+    .deck-preview { background:#fff; border:1px solid var(--border); border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:14px; }
+    .deck-thumb { background:linear-gradient(135deg,#1A1A2E,#16213E,#0F3460); padding:28px 24px; text-align:center; position:relative; }
+    .deck-thumb h3 { font-size:14px; font-weight:700; color:#fff; margin-bottom:5px; line-height:1.4; }
+    .deck-thumb p { font-size:10px; color:rgba(255,255,255,.6); }
+    .deck-slide-count { position:absolute; top:8px; right:10px; font-size:9px; color:rgba(255,255,255,.5); background:rgba(255,255,255,.1); padding:2px 7px; border-radius:10px; }
+    .deck-meta { padding:10px 14px; display:flex; gap:8px; align-items:center; }
+    .deck-meta p { font-size:11px; color:var(--t2); }
+    .deck-meta span { font-size:10px; color:var(--t3); }
+    .deck-slides { padding:0 14px 14px; display:flex; gap:6px; }
+    .slide-thumb { flex:1; height:48px; border-radius:5px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:8px; color:var(--t3); text-align:center; padding:4px; background:#fff; }
+    .slide-thumb.active-s { border-color:var(--teal); background:var(--teal-dim); color:var(--teal); font-weight:600; }
+    .upload-hint { background:rgba(0,137,123,.06); border:1px dashed rgba(0,137,123,.3); border-radius:8px; padding:14px; font-size:11px; color:var(--teal); text-align:center; cursor:pointer; transition:.15s; }
+    .upload-hint:hover { background:var(--teal-dim); }
+    .extract-panel { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .extract-panel h4 { font-size:12px; font-weight:600; color:var(--t1); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .extract-steps { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    .ext-step { display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:6px; background:var(--bg3); border:1px solid var(--border2); font-size:11px; color:var(--t2); transition:all .3s; }
+    .ext-step.done { background:rgba(0,137,123,.07); border-color:rgba(0,137,123,.2); color:var(--teal); }
+    .ext-step.active { background:rgba(227,116,0,.07); border-color:rgba(227,116,0,.2); color:var(--orange); }
+    .ext-icon { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; flex-shrink:0; background:rgba(0,0,0,.08); }
+    .ext-step.done .ext-icon { background:var(--teal); color:#fff; }
+    .ext-step.active .ext-icon { background:var(--orange); color:#fff; }
+    .field-grid { display:flex; flex-direction:column; gap:8px; }
+    .brief-field { background:var(--bg3); border:1px solid var(--border); border-radius:7px; padding:9px 12px; opacity:0; transform:translateY(6px); transition:opacity .35s ease, transform .35s ease; }
+    .brief-field.revealed { opacity:1; transform:translateY(0); }
+    .bf-label { font-size:9px; text-transform:uppercase; letter-spacing:.5px; color:var(--t3); margin-bottom:3px; }
+    .bf-value { font-size:12px; font-weight:600; color:var(--t1); }
+    .bf-value.highlight { color:var(--teal); }
+    .generate-cta { width:100%; background:linear-gradient(135deg,#FA0F00,#FF6B35); border:none; color:#fff; padding:12px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:14px; display:flex; align-items:center; justify-content:center; gap:8px; transition:.2s; opacity:0; }
+    .generate-cta.show { opacity:1; animation:slideUp .4s ease .05s both; }
+    .generate-cta:hover { opacity:.9; transform:translateY(-1px); }
+
+    /* Tab 2 — Generate Creatives */
+    #cb2 { flex-direction:column; padding:20px; overflow-y:auto; background:var(--bg); gap:16px; }
+    .gen-toolbar { display:flex; align-items:center; gap:12px; flex-shrink:0; flex-wrap:wrap; }
+    .gen-toolbar h3 { font-size:14px; font-weight:700; color:var(--t1); }
+    .gen-toolbar p { font-size:11px; color:var(--t2); }
+    .gen-all-btn { margin-left:auto; background:linear-gradient(135deg,#FA0F00,#FF6B35); border:none; color:#fff; padding:9px 20px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; transition:.2s; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+    .gen-all-btn:hover:not(:disabled) { opacity:.9; transform:translateY(-1px); }
+    .gen-all-btn:disabled { opacity:.6; cursor:default; transform:none; }
+    .platform-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .plat-card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.07); display:flex; flex-direction:column; }
+    .plat-head { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
+    .plat-head h4 { font-size:12px; font-weight:700; color:#fff; }
+    .plat-format { font-size:9px; color:rgba(255,255,255,.8); background:rgba(255,255,255,.15); padding:2px 7px; border-radius:3px; }
+    .ph-instagram { background:linear-gradient(135deg,#833AB4,#FD1D1D,#F77737); }
+    .ph-linkedin { background:linear-gradient(135deg,#0077B5,#00A0DC); }
+    .ph-youtube { background:linear-gradient(135deg,#FF0000,#CC0000); }
+    .ph-google { background:linear-gradient(135deg,#4285F4,#34A853); }
+    .semrush-chip { margin:8px 14px; background:rgba(255,122,0,.1); border:1px solid rgba(255,122,0,.25); border-radius:6px; padding:6px 9px; display:flex; gap:6px; align-items:flex-start; }
+    .semrush-chip span { font-size:9px; font-weight:700; color:#FF7A00; text-transform:uppercase; letter-spacing:.4px; flex-shrink:0; margin-top:1px; }
+    .semrush-chip p { font-size:10px; color:var(--t2); line-height:1.4; }
+    .plat-gen-btn { margin:0 14px 10px; background:#fff; border:1px solid var(--border); color:var(--t2); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; transition:.15s; display:flex; align-items:center; justify-content:center; gap:6px; }
+    .plat-gen-btn:hover:not(:disabled) { border-color:var(--red); color:var(--red); }
+    .plat-gen-btn:disabled { opacity:.5; cursor:default; }
+    .creative-output { display:none; margin:0 14px 14px; border-radius:8px; overflow:hidden; border:1px solid var(--border); }
+    .creative-output.show { display:block; animation:slideUp .35s ease; }
+    .ig-mock { background:linear-gradient(135deg,#667EEA,#764BA2,#00897B); padding:20px; text-align:center; position:relative; min-height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .ig-mock .ig-stat { font-size:32px; font-weight:800; color:#fff; line-height:1; }
+    .ig-mock .ig-label { font-size:11px; color:rgba(255,255,255,.85); margin-top:4px; }
+    .ig-mock .ig-sub { font-size:9px; color:rgba(255,255,255,.65); margin-top:2px; }
+    .ig-mock .ig-badge { position:absolute; top:8px; right:8px; background:rgba(255,255,255,.2); border-radius:3px; padding:2px 6px; font-size:8px; color:#fff; }
+    .li-mock { background:#fff; padding:12px; }
+    .li-mock-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+    .li-av { width:32px; height:32px; background:linear-gradient(135deg,#0077B5,#00A0DC); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; }
+    .li-mock p.li-text { font-size:10px; color:#1A1A1A; line-height:1.5; margin-bottom:8px; }
+    .li-stats-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .li-stat-pill { background:#EEF3F8; border-radius:4px; padding:4px 8px; font-size:9px; font-weight:600; color:#0077B5; }
+    .yt-mock { background:#0F0F0F; padding:16px; min-height:90px; display:flex; flex-direction:column; justify-content:flex-end; position:relative; }
+    .yt-mock .yt-title { font-size:13px; font-weight:700; color:#fff; line-height:1.3; margin-bottom:4px; }
+    .yt-mock .yt-sub { font-size:9px; color:rgba(255,255,255,.6); }
+    .yt-play { position:absolute; top:50%; right:16px; transform:translateY(-50%); width:36px; height:36px; background:rgba(255,0,0,.85); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+    .gd-mock { background:#fff; padding:10px 12px; display:flex; align-items:center; gap:10px; }
+    .gd-logo { width:40px; height:40px; background:linear-gradient(135deg,#4285F4,#34A853); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; flex-shrink:0; }
+    .gd-text { flex:1; }
+    .gd-text p { font-size:10px; font-weight:600; color:#1A1A1A; margin-bottom:2px; }
+    .gd-text span { font-size:9px; color:#5F6368; }
+    .gd-cta-btn { background:#FA0F00; color:#fff; border:none; border-radius:4px; padding:5px 10px; font-size:9px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; }
+
+    /* Tab 3 — Performance Forecast */
+    #cb3 { flex-direction:row; overflow:hidden; }
+    .forecast-left { flex:1; padding:20px; overflow-y:auto; border-right:1px solid var(--border); background:var(--bg); }
+    .forecast-right { width:320px; padding:18px; overflow-y:auto; flex-shrink:0; background:#fff; border-left:1px solid var(--border); }
+    .metric-selector { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+    .msb { background:#fff; border:1px solid var(--border); border-radius:20px; padding:4px 14px; font-size:11px; color:var(--t2); cursor:pointer; font-family:inherit; transition:.15s; }
+    .msb.active { background:var(--teal-dim); border-color:var(--teal); color:var(--teal); font-weight:600; }
+    .msb:hover:not(.active) { border-color:var(--teal); color:var(--teal); }
+    .chart-container { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.06); margin-bottom:14px; }
+    .chart-container h4 { font-size:12px; font-weight:600; color:var(--t1); margin-bottom:14px; }
+    .chart-row { margin-bottom:12px; }
+    .chart-label { font-size:11px; color:var(--t2); margin-bottom:4px; display:flex; justify-content:space-between; }
+    .chart-label strong { color:var(--t1); }
+    .chart-track { height:22px; background:var(--bg3); border-radius:5px; overflow:visible; border:1px solid var(--border2); position:relative; }
+    .chart-bar { height:100%; border-radius:5px; display:flex; align-items:center; padding-left:10px; font-size:10px; font-weight:700; color:#fff; width:0; transition:width 1.2s ease; }
+    .chart-avg-line { position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--orange); opacity:.8; pointer-events:none; }
+    .chart-avg-label { position:absolute; top:-18px; font-size:9px; color:var(--orange); font-weight:600; white-space:nowrap; left:4px; }
+    .avg-note { font-size:10px; color:var(--t3); margin-top:8px; display:flex; align-items:center; gap:5px; }
+    .avg-dot { width:10px; height:2px; background:var(--orange); border-radius:1px; flex-shrink:0; }
+    .forecast-kpi { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+    .fkpi { background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .fkpi-n { font-size:18px; font-weight:700; color:var(--teal); }
+    .fkpi-l { font-size:9px; color:var(--t3); text-transform:uppercase; letter-spacing:.4px; margin-top:2px; }
+    .intel-card { background:rgba(255,122,0,.06); border:1px solid rgba(255,122,0,.2); border-radius:9px; padding:13px; margin-bottom:11px; }
+    .intel-card h4 { font-size:11px; font-weight:600; color:#FF7A00; margin-bottom:7px; }
+    .intel-card p { font-size:11px; color:var(--t2); line-height:1.6; }
+    .intel-card ul { margin:6px 0 0 14px; }
+    .intel-card ul li { font-size:11px; color:var(--t2); line-height:1.7; }
+    .sched-card { background:rgba(0,137,123,.06); border:1px solid rgba(0,137,123,.2); border-radius:9px; padding:13px; margin-bottom:11px; }
+    .sched-card h4 { font-size:11px; font-weight:600; color:var(--teal); margin-bottom:9px; }
+    .sched-row { display:flex; align-items:center; gap:9px; padding:5px 0; border-bottom:1px solid rgba(0,137,123,.1); }
+    .sched-row:last-child { border-bottom:none; }
+    .sched-plat { font-size:10px; font-weight:600; color:var(--t1); width:70px; flex-shrink:0; }
+    .sched-time { font-size:10px; color:var(--t2); }
+    .sched-badge { font-size:9px; font-weight:600; padding:1px 7px; border-radius:3px; margin-left:auto; }
+    .sb-peak { background:rgba(217,48,37,.1); color:var(--risk); }
+    .sb-high { background:rgba(227,116,0,.1); color:var(--orange); }
+    .insight-strip { background:linear-gradient(135deg,#FA0F00,#FF6B35); border-radius:9px; padding:12px 14px; }
+    .insight-strip h4 { font-size:11px; font-weight:700; color:#fff; margin-bottom:8px; }
+    .insight-strip p { font-size:11px; color:rgba(255,255,255,.9); line-height:1.6; }
+
     /* Scrollbar */
     ::-webkit-scrollbar { width:4px; height:4px; }
     ::-webkit-scrollbar-track { background:transparent; }
@@ -413,6 +553,7 @@
   <button class="nav-btn" onclick="showScreen(2,this)"><div class="ndot"></div>Approval Flow</button>
   <button class="nav-btn" onclick="showScreen(3,this)"><div class="ndot"></div>AI-Powered Search</button>
   <button class="nav-btn" onclick="showScreen(4,this)"><div class="ndot"></div>Sales Intelligence</button>
+  <button class="nav-btn" onclick="showScreen(5,this)"><div class="ndot"></div>Campaign Creative Studio</button>
 </div>
 
 <div class="main">
@@ -827,6 +968,290 @@
   </div>
 </div>
 
+
+<!-- ===== SCREEN 5: CAMPAIGN CREATIVE STUDIO ===== -->
+<div id="s5" class="screen">
+  <div class="camp-head">
+    <div>
+      <h2>Campaign Creative Studio</h2>
+      <p>Extract campaign briefs, generate creatives, and forecast performance — all within Acrobat</p>
+    </div>
+    <div class="camp-ctx">
+      <p style="font-size:10px;color:var(--t3);">Document</p>
+      <p style="font-size:12px;font-weight:600;color:var(--t1);">Meridian_Q3_Campaign_Strategy.pdf</p>
+      <p style="font-size:11px;color:var(--t2);">Post-Deal Launch · 18 slides</p>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;margin-left:14px;">
+      <span class="firefly-badge">&#128293; Adobe Firefly</span>
+      <span class="semrush-badge">&#128200; SEMrush Intel</span>
+    </div>
+  </div>
+  <div class="ctabs">
+    <button class="ctab active" onclick="showCTab('1',this)">&#128196; Brief Extraction</button>
+    <button class="ctab" onclick="showCTab('2',this)" id="ctab2">&#128293; Generate Creatives</button>
+    <button class="ctab" onclick="showCTab('3',this)" id="ctab3">&#128202; Performance Forecast</button>
+  </div>
+  <div class="cbody">
+
+    <!-- TAB 1: BRIEF EXTRACTION -->
+    <div class="cpane active" id="cb1">
+      <div class="brief-left">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:3px;color:var(--t1);">Strategy Deck</h3>
+        <p style="font-size:11px;color:var(--t3);margin-bottom:14px;">NexaCloud post-deal campaign brief, uploaded by marketing team</p>
+        <div class="deck-preview">
+          <div class="deck-thumb">
+            <div class="deck-slide-count">18 slides</div>
+            <h3>NexaCloud x Meridian<br>Q3 Campaign Strategy</h3>
+            <p>Marketing Team · April 2026</p>
+          </div>
+          <div class="deck-meta">
+            <div style="font-size:17px;">&#128196;</div>
+            <div>
+              <p>Meridian_Q3_Campaign_Strategy.pdf</p>
+              <span>Uploaded Apr 15, 2026 · 3.4 MB</span>
+            </div>
+          </div>
+          <div class="deck-slides">
+            <div class="slide-thumb active-s">&#128269;<br>Brief</div>
+            <div class="slide-thumb">Audience</div>
+            <div class="slide-thumb">Message</div>
+            <div class="slide-thumb">Channels</div>
+            <div class="slide-thumb">KPIs</div>
+            <div class="slide-thumb">+13</div>
+          </div>
+        </div>
+        <div class="upload-hint" onclick="startExtraction()">
+          &#129302;&nbsp; <strong>Click to extract campaign brief with AI</strong> — Acrobat will scan all 18 slides and identify key parameters automatically
+        </div>
+      </div>
+      <div class="brief-right">
+        <div class="extract-panel">
+          <h4>&#129302; AI Brief Extractor &nbsp;<span id="extract-status" style="font-size:10px;font-weight:400;color:var(--t3);">Ready</span></h4>
+          <div class="extract-steps">
+            <div class="ext-step" id="es1">
+              <div class="ext-icon">1</div>
+              <span>Scanning document structure...</span>
+            </div>
+            <div class="ext-step" id="es2">
+              <div class="ext-icon">2</div>
+              <span>Identifying campaign parameters...</span>
+            </div>
+            <div class="ext-step" id="es3">
+              <div class="ext-icon">3</div>
+              <span>Cross-referencing SEMrush data...</span>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="brief-field" id="bf1"><div class="bf-label">Campaign Name</div><div class="bf-value">NexaCloud Cloud-First Momentum</div></div>
+            <div class="brief-field" id="bf2"><div class="bf-label">Target Audience</div><div class="bf-value">CTO, VP Engineering — FinTech, 500–2500 employees</div></div>
+            <div class="brief-field" id="bf3"><div class="bf-label">Key Message</div><div class="bf-value highlight">40% infra cost reduction, RBI-compliant by default</div></div>
+            <div class="brief-field" id="bf4"><div class="bf-label">Tone of Voice</div><div class="bf-value">Confident, data-driven, credibility-first</div></div>
+            <div class="brief-field" id="bf5"><div class="bf-label">Target Platforms</div><div class="bf-value highlight">LinkedIn, Instagram, YouTube, Google Display</div></div>
+            <div class="brief-field" id="bf6"><div class="bf-label">Campaign Period</div><div class="bf-value">May 1 – June 30, 2026 (8 weeks)</div></div>
+            <div class="brief-field" id="bf7"><div class="bf-label">Primary Goal</div><div class="bf-value highlight">50 qualified pipeline leads · &#8377;12 Cr attributed ARR</div></div>
+          </div>
+          <button class="generate-cta" id="gen-cta" onclick="goToGenerate()">
+            &#128293; Generate Creatives for All Platforms
+            <span style="font-size:9px;background:rgba(255,255,255,.25);padding:2px 7px;border-radius:3px;">Firefly + SEMrush</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GENERATE CREATIVES -->
+    <div class="cpane" id="cb2">
+      <div class="gen-toolbar">
+        <div>
+          <h3>Platform Creatives</h3>
+          <p>AI-generated ad creatives using your brief + SEMrush competitive intelligence</p>
+        </div>
+        <button class="gen-all-btn" id="gen-all-btn" onclick="generateAll()">
+          &#128293; Generate All Platforms
+          <span style="font-size:9px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:3px;">Firefly</span>
+        </button>
+      </div>
+      <div class="platform-grid">
+
+        <!-- Instagram -->
+        <div class="plat-card">
+          <div class="plat-head ph-instagram">
+            <h4>&#128247; Instagram Story</h4>
+            <span class="plat-format">9:16 · 1080×1920</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>FinTech CTOs engage 2.4x more with ROI-led visuals on Instagram. Use bold stats, minimal text.</p>
+          </div>
+          <button class="plat-gen-btn" id="ig-gen-btn" onclick="genCreative('ig')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="ig-out">
+            <div class="ig-mock">
+              <div class="ig-badge">&#128293; Firefly</div>
+              <div class="ig-stat">40%</div>
+              <div class="ig-label">Infrastructure Cost Saved</div>
+              <div class="ig-sub">NexaCloud Enterprise · RBI Compliant</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LinkedIn -->
+        <div class="plat-card">
+          <div class="plat-head ph-linkedin">
+            <h4>&#128188; LinkedIn Post</h4>
+            <span class="plat-format">Carousel · 1200×628</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>LinkedIn FinTech content with peer-benchmarking data gets 3.1x more exec engagement than product demos.</p>
+          </div>
+          <button class="plat-gen-btn" id="li-gen-btn" onclick="genCreative('li')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="li-out">
+            <div class="li-mock">
+              <div class="li-mock-head">
+                <div class="li-av">NC</div>
+                <div>
+                  <p style="font-size:11px;font-weight:600;color:#1A1A1A;">NexaCloud Solutions</p>
+                  <p style="font-size:9px;color:#5F6368;">Sponsored · Cloud Infrastructure</p>
+                </div>
+              </div>
+              <p class="li-text">500+ FinTech companies cut cloud costs by 40% in 90 days. RBI-compliant by default. See how Meridian Technologies did it.</p>
+              <div class="li-stats-row">
+                <span class="li-stat-pill">40% Cost Down</span>
+                <span class="li-stat-pill">3.2x Deploy Speed</span>
+                <span class="li-stat-pill">RBI Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- YouTube -->
+        <div class="plat-card">
+          <div class="plat-head ph-youtube">
+            <h4>&#127909; YouTube Pre-roll</h4>
+            <span class="plat-format">16:9 · 1920×1080 · :30</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>Skip rates drop 60% when the value prop appears in the first 5 seconds. Lead with the cost stat immediately.</p>
+          </div>
+          <button class="plat-gen-btn" id="yt-gen-btn" onclick="genCreative('yt')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="yt-out">
+            <div class="yt-mock">
+              <div class="yt-play">&#9654;</div>
+              <div class="yt-title">Cut your cloud costs by 40%<br>in 90 days.</div>
+              <div class="yt-sub">NexaCloud Enterprise · RBI Compliant · Mumbai DC</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Display -->
+        <div class="plat-card">
+          <div class="plat-head ph-google">
+            <h4>&#127760; Google Display</h4>
+            <span class="plat-format">Leaderboard · 728×90</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>AWS India and Azure India are bidding heavily on "RBI cloud compliance" — undercut with a direct CTA.</p>
+          </div>
+          <button class="plat-gen-btn" id="gd-gen-btn" onclick="genCreative('gd')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="gd-out">
+            <div class="gd-mock">
+              <div class="gd-logo">NC</div>
+              <div class="gd-text">
+                <p>NexaCloud — RBI-Compliant Cloud, 40% Cheaper</p>
+                <span>Enterprise cloud for FinTech · Mumbai DC</span>
+              </div>
+              <button class="gd-cta-btn">See Pricing</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 3: PERFORMANCE FORECAST -->
+    <div class="cpane" id="cb3">
+      <div class="forecast-left">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:3px;color:var(--t1);">Predicted Performance</h3>
+        <p style="font-size:11px;color:var(--t3);margin-bottom:14px;">SEMrush competitive intelligence · Based on 90-day FinTech B2B campaign benchmarks</p>
+        <div class="forecast-kpi">
+          <div class="fkpi"><div class="fkpi-n">47</div><div class="fkpi-l">Est. Leads</div></div>
+          <div class="fkpi"><div class="fkpi-n">&#8377;11.4 Cr</div><div class="fkpi-l">Pipeline ARR</div></div>
+          <div class="fkpi"><div class="fkpi-n">2.8%</div><div class="fkpi-l">Blended CTR</div></div>
+        </div>
+        <div class="metric-selector">
+          <button class="msb active" onclick="setMetric('ctr',this)">CTR</button>
+          <button class="msb" onclick="setMetric('engagement',this)">Engagement Rate</button>
+          <button class="msb" onclick="setMetric('reach',this)">Estimated Reach</button>
+        </div>
+        <div class="chart-container">
+          <h4 id="chart-title">Predicted CTR vs. Category Average (FinTech B2B)</h4>
+          <div class="chart-row">
+            <div class="chart-label"><span>LinkedIn Carousel</span><strong id="v-li">3.8%</strong></div>
+            <div class="chart-track">
+              <div class="chart-bar" id="cb-li" style="background:linear-gradient(90deg,#0077B5,#00A0DC);">3.8%</div>
+              <div class="chart-avg-line" id="avg-line" style="left:55%;"><span class="chart-avg-label">Avg 2.1%</span></div>
+            </div>
+          </div>
+          <div class="chart-row" style="margin-top:12px;">
+            <div class="chart-label"><span>Instagram Story</span><strong id="v-ig">3.2%</strong></div>
+            <div class="chart-track"><div class="chart-bar" id="cb-ig" style="background:linear-gradient(90deg,#833AB4,#F77737);">3.2%</div></div>
+          </div>
+          <div class="chart-row" style="margin-top:12px;">
+            <div class="chart-label"><span>Google Display</span><strong id="v-gd">2.4%</strong></div>
+            <div class="chart-track"><div class="chart-bar" id="cb-gd" style="background:linear-gradient(90deg,#4285F4,#34A853);">2.4%</div></div>
+          </div>
+          <div class="chart-row" style="margin-top:12px;">
+            <div class="chart-label"><span>YouTube Pre-roll</span><strong id="v-yt">1.9%</strong></div>
+            <div class="chart-track"><div class="chart-bar" id="cb-yt" style="background:linear-gradient(90deg,#FF0000,#CC0000);">1.9%</div></div>
+          </div>
+          <div class="avg-note"><div class="avg-dot"></div>Category average: 2.1% CTR for FinTech B2B (SEMrush benchmark)</div>
+        </div>
+      </div>
+      <div class="forecast-right">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:13px;color:var(--t1);">SEMrush Intelligence</h3>
+        <div class="intel-card">
+          <h4>&#128200; Competitive Intelligence</h4>
+          <p>AWS India and Azure India are running FinTech compliance campaigns this quarter. NexaCloud has a 2-week window to capture "RBI cloud" search intent before competitor budgets peak.</p>
+          <ul>
+            <li>AWS India — &#8377;3.2 Cr/month display budget</li>
+            <li>Azure India — LinkedIn spend up 40% in April</li>
+            <li>NexaCloud opportunity: underpriced on "FinTech cloud India"</li>
+          </ul>
+        </div>
+        <div class="sched-card">
+          <h4>&#128197; Optimal Posting Schedule</h4>
+          <div class="sched-row">
+            <span class="sched-plat">LinkedIn</span>
+            <span class="sched-time">Tue, Thu · 9–11 AM</span>
+            <span class="sched-badge sb-peak">Peak</span>
+          </div>
+          <div class="sched-row">
+            <span class="sched-plat">Instagram</span>
+            <span class="sched-time">Wed, Fri · 6–8 PM</span>
+            <span class="sched-badge sb-peak">Peak</span>
+          </div>
+          <div class="sched-row">
+            <span class="sched-plat">YouTube</span>
+            <span class="sched-time">Mon, Wed · 7–9 PM</span>
+            <span class="sched-badge sb-high">High</span>
+          </div>
+          <div class="sched-row">
+            <span class="sched-plat">Google</span>
+            <span class="sched-time">Weekdays · 10 AM–1 PM</span>
+            <span class="sched-badge sb-high">High</span>
+          </div>
+        </div>
+        <div class="insight-strip">
+          <h4>&#9889; Top Insight</h4>
+          <p>LinkedIn alone can deliver 60% of your &#8377;12 Cr pipeline target. Double your LinkedIn budget in weeks 3–4 when competitor spend typically dips post-month-end.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 </div><!-- /main -->
 
 <script>
@@ -1038,6 +1463,145 @@
     t.textContent = msg;
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  /* ===== SCREEN 5: CAMPAIGN CREATIVE STUDIO ===== */
+
+  /* Campaign tab switching */
+  function showCTab(n, btn) {
+    document.querySelectorAll('.ctab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.cpane').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('cb' + n).classList.add('active');
+    if (n === '3') { setTimeout(animateChartBars, 250); }
+  }
+
+  /* Brief extraction animation */
+  let extractionDone = false;
+  function startExtraction() {
+    if (extractionDone) return;
+    extractionDone = true;
+    const status = document.getElementById('extract-status');
+    status.textContent = 'Processing...';
+    status.style.color = 'var(--orange)';
+    const s1 = document.getElementById('es1');
+    s1.classList.add('active');
+    setTimeout(() => {
+      s1.classList.remove('active'); s1.classList.add('done');
+      s1.querySelector('.ext-icon').textContent = '✓';
+      document.getElementById('es2').classList.add('active');
+    }, 900);
+    setTimeout(() => {
+      document.getElementById('es2').classList.remove('active'); document.getElementById('es2').classList.add('done');
+      document.getElementById('es2').querySelector('.ext-icon').textContent = '✓';
+      document.getElementById('es3').classList.add('active');
+    }, 1900);
+    setTimeout(() => {
+      document.getElementById('es3').classList.remove('active'); document.getElementById('es3').classList.add('done');
+      document.getElementById('es3').querySelector('.ext-icon').textContent = '✓';
+      status.textContent = 'Complete'; status.style.color = 'var(--teal)';
+      const fields = ['bf1','bf2','bf3','bf4','bf5','bf6','bf7'];
+      fields.forEach((id, i) => { setTimeout(() => { document.getElementById(id).classList.add('revealed'); }, i * 190); });
+      setTimeout(() => { document.getElementById('gen-cta').classList.add('show'); }, fields.length * 190 + 200);
+      showToast('Brief extracted — 7 parameters identified from 18 slides');
+    }, 2900);
+  }
+
+  /* Go to creatives tab */
+  function goToGenerate() {
+    showCTab('2', document.getElementById('ctab2'));
+    showToast('Opening Generate Creatives — brief loaded');
+  }
+
+  /* Generate individual creative */
+  function genCreative(platform) {
+    const btn = document.getElementById(platform + '-gen-btn');
+    const out = document.getElementById(platform + '-out');
+    btn.textContent = 'Generating...';
+    btn.disabled = true;
+    const labels = { ig: 'Instagram', li: 'LinkedIn', yt: 'YouTube', gd: 'Google Display' };
+    setTimeout(() => {
+      out.classList.add('show');
+      btn.textContent = '&#10003; Generated';
+      btn.style.color = 'var(--teal)';
+      btn.style.borderColor = 'var(--teal)';
+      showToast(labels[platform] + ' creative generated — ready to export');
+    }, 900 + Math.floor(Math.random() * 400));
+  }
+
+  /* Generate all platforms with staggered cascade */
+  function generateAll() {
+    const mainBtn = document.getElementById('gen-all-btn');
+    mainBtn.textContent = 'Generating...';
+    mainBtn.disabled = true;
+    const platforms = ['ig','li','yt','gd'];
+    const labels = { ig: 'Instagram', li: 'LinkedIn', yt: 'YouTube', gd: 'Google Display' };
+    platforms.forEach((p, i) => {
+      setTimeout(() => {
+        const pb = document.getElementById(p + '-gen-btn');
+        const po = document.getElementById(p + '-out');
+        pb.textContent = 'Generating...'; pb.disabled = true;
+        setTimeout(() => {
+          po.classList.add('show');
+          pb.textContent = '&#10003; Generated';
+          pb.style.color = 'var(--teal)'; pb.style.borderColor = 'var(--teal)';
+          if (i === platforms.length - 1) {
+            mainBtn.innerHTML = '&#10003; All Generated <span style="font-size:9px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:3px;">Firefly</span>';
+            mainBtn.style.background = 'linear-gradient(135deg,#00897B,#00BCD4)';
+            showToast('All 4 platform creatives generated — ready for export');
+          }
+        }, 800);
+      }, i * 520);
+    });
+  }
+
+  /* Chart metric data */
+  const metricData = {
+    ctr: {
+      title: 'Predicted CTR vs. Category Average (FinTech B2B)',
+      li:{ val:'3.8%', pct:76 }, ig:{ val:'3.2%', pct:64 }, gd:{ val:'2.4%', pct:48 }, yt:{ val:'1.9%', pct:38 },
+      avgPct:55, avgLabel:'Avg 2.1%', avgNote:'Category average: 2.1% CTR for FinTech B2B (SEMrush benchmark)'
+    },
+    engagement: {
+      title: 'Predicted Engagement Rate vs. Category Average (FinTech B2B)',
+      li:{ val:'5.1%', pct:85 }, ig:{ val:'7.4%', pct:74 }, gd:{ val:'1.1%', pct:22 }, yt:{ val:'4.2%', pct:56 },
+      avgPct:50, avgLabel:'Avg 3.8%', avgNote:'Category average: 3.8% engagement for FinTech B2B (SEMrush benchmark)'
+    },
+    reach: {
+      title: 'Estimated Weekly Reach (Unique Impressions)',
+      li:{ val:'48K', pct:48 }, ig:{ val:'92K', pct:92 }, gd:{ val:'100K+', pct:100 }, yt:{ val:'63K', pct:63 },
+      avgPct:60, avgLabel:'Target 60K', avgNote:'Weekly reach target: 60,000 unique impressions per platform'
+    }
+  };
+  let currentMetric = 'ctr';
+
+  function setMetric(m, btn) {
+    document.querySelectorAll('.msb').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    currentMetric = m;
+    ['li','ig','gd','yt'].forEach(p => { document.getElementById('cb-' + p).style.width = '0%'; });
+    setTimeout(animateChartBars, 120);
+  }
+
+  function animateChartBars() {
+    const d = metricData[currentMetric];
+    document.getElementById('chart-title').textContent = d.title;
+    document.getElementById('v-li').textContent = d.li.val;
+    document.getElementById('v-ig').textContent = d.ig.val;
+    document.getElementById('v-gd').textContent = d.gd.val;
+    document.getElementById('v-yt').textContent = d.yt.val;
+    document.getElementById('cb-li').textContent = d.li.val;
+    document.getElementById('cb-ig').textContent = d.ig.val;
+    document.getElementById('cb-gd').textContent = d.gd.val;
+    document.getElementById('cb-yt').textContent = d.yt.val;
+    const avgLine = document.getElementById('avg-line');
+    avgLine.style.left = d.avgPct + '%';
+    avgLine.querySelector('.chart-avg-label').textContent = d.avgLabel;
+    document.querySelector('.avg-note').innerHTML = '<div class="avg-dot"></div>' + d.avgNote;
+    setTimeout(() => { document.getElementById('cb-li').style.width = d.li.pct + '%'; }, 80);
+    setTimeout(() => { document.getElementById('cb-ig').style.width = d.ig.pct + '%'; }, 200);
+    setTimeout(() => { document.getElementById('cb-gd').style.width = d.gd.pct + '%'; }, 320);
+    setTimeout(() => { document.getElementById('cb-yt').style.width = d.yt.pct + '%'; }, 440);
   }
 
   /* Init role panel opacity */
