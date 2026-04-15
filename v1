@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adobe Acrobat AI — Prototype</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:  #F5F5F5; --bg2: #FFFFFF; --bg3: #F8F9FA;
+      --border: #E0E0E0; --border2: #EBEBEB;
+      --teal: #00897B; --teal-dim: rgba(0,137,123,0.09);
+      --red: #FA0F00; --risk: #D93025; --risk-dim: rgba(217,48,37,0.08);
+      --orange: #E37400; --orange-dim: rgba(227,116,0,0.09);
+      --blue: #1A73E8; --blue-dim: rgba(26,115,232,0.09);
+      --t1: #202124; --t2: #5F6368; --t3: #9AA0A6;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; font-size:13px; background:var(--bg); color:var(--t1); height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes loadAnim { from{width:0} to{width:100%} }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(227,116,0,.3)} 50%{box-shadow:0 0 0 8px rgba(227,116,0,0)} }
+    @keyframes hlPulseR { 0%{box-shadow:0 0 0 0 rgba(217,48,37,.6)} 50%{box-shadow:0 0 0 7px rgba(217,48,37,.1)} 100%{box-shadow:0 0 0 0 rgba(217,48,37,0)} }
+    @keyframes hlPulseW { 0%{box-shadow:0 0 0 0 rgba(227,116,0,.6)} 50%{box-shadow:0 0 0 7px rgba(227,116,0,.1)} 100%{box-shadow:0 0 0 0 rgba(227,116,0,0)} }
+    @keyframes hlPulseA { 0%{box-shadow:0 0 0 0 rgba(26,115,232,.6)} 50%{box-shadow:0 0 0 7px rgba(26,115,232,.1)} 100%{box-shadow:0 0 0 0 rgba(26,115,232,0)} }
+    @keyframes sd { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+    /* TOAST */
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(60px); background:#202124; color:#fff; padding:10px 20px; border-radius:8px; font-size:12px; font-weight:500; z-index:9999; opacity:0; transition:all 0.3s ease; pointer-events:none; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* TOP BAR */
+    .topbar { background:#FFFFFF; border-bottom:1px solid var(--border); height:46px; display:flex; align-items:center; padding:0 16px; gap:12px; flex-shrink:0; box-shadow:0 1px 3px rgba(0,0,0,.06); position:relative; z-index:200; }
+    .adobe-mark { background:var(--red); border-radius:4px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:#fff; flex-shrink:0; }
+    .product-name { font-size:13px; font-weight:600; color:var(--t1); }
+    .file-pill { background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:4px 12px; font-size:11px; color:var(--t2); flex:1; max-width:440px; }
+    .topbar-actions { margin-left:auto; display:flex; gap:8px; align-items:center; }
+    .btn-share { background:#fff; border:1px solid var(--border); color:var(--t1); padding:4px 14px; border-radius:6px; font-size:12px; cursor:pointer; font-family:inherit; transition:.15s; }
+    .btn-share:hover { background:var(--bg3); border-color:var(--teal); }
+    .btn-create { background:var(--red); border:none; color:#fff; padding:4px 14px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#667EEA,#764BA2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; cursor:pointer; }
+
+    /* Share popup */
+    .share-pop { display:none; position:absolute; top:52px; right:16px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:14px; width:240px; box-shadow:0 6px 24px rgba(0,0,0,.14); z-index:600; }
+    .share-pop.show { display:block; animation:slideUp .15s ease; }
+    .share-pop h4 { font-size:12px; font-weight:600; margin-bottom:10px; color:var(--t1); }
+    .share-person { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border2); }
+    .share-person:last-of-type { border-bottom:none; }
+    .sp-av { width:26px; height:26px; border-radius:50%; font-size:10px; font-weight:700; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .sp-name { font-size:11px; font-weight:500; color:var(--t1); }
+    .sp-role { font-size:10px; color:var(--t3); }
+    .sp-status { margin-left:auto; font-size:9px; font-weight:600; padding:2px 6px; border-radius:3px; flex-shrink:0; }
+    .sp-done { background:rgba(0,137,123,.1); color:var(--teal); }
+    .sp-pend { background:var(--orange-dim); color:var(--orange); }
+
+    /* SCREEN NAV */
+    .screen-nav { background:#FAFAFA; border-bottom:1px solid var(--border); height:38px; display:flex; align-items:center; padding:0 16px; gap:4px; flex-shrink:0; }
+    .nav-label { font-size:10px; color:var(--t3); text-transform:uppercase; letter-spacing:.5px; margin-right:8px; }
+    .nav-btn { background:transparent; border:1px solid transparent; color:var(--t2); padding:3px 14px; border-radius:6px; font-size:12px; cursor:pointer; font-family:inherit; transition:.15s; display:flex; align-items:center; gap:5px; }
+    .nav-btn:hover { background:var(--bg3); color:var(--t1); border-color:var(--border); }
+    .nav-btn.active { background:var(--teal-dim); border-color:var(--teal); color:var(--teal); font-weight:600; }
+    .ndot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+    /* SCREENS */
+    .main { flex:1; overflow:hidden; position:relative; }
+    .screen { display:none; height:100%; }
+    .screen.active { display:flex; animation:fadeIn .12s ease; }
+
+    /* ===== SCREEN 1: AI REVIEW ===== */
+    #s1 { flex-direction:row; }
+    .s1-sidebar { width:46px; background:#FFFFFF; border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; padding:12px 0; gap:14px; flex-shrink:0; }
+    .s1-icon { width:30px; height:30px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:15px; cursor:pointer; color:var(--t3); transition:.15s; position:relative; }
+    .s1-icon:hover, .s1-icon.on { background:var(--teal-dim); color:var(--teal); }
+    .s1-icon[data-tip]:hover::after { content:attr(data-tip); position:absolute; left:36px; top:50%; transform:translateY(-50%); background:#202124; color:#fff; font-size:10px; font-weight:500; padding:3px 8px; border-radius:4px; white-space:nowrap; pointer-events:none; z-index:100; }
+
+    .pdf-area { flex:1; background:#787878; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:16px; gap:12px; }
+    .pdf-toolbar { width:100%; max-width:760px; background:#5A5A5A; border-radius:5px; padding:5px 12px; display:flex; gap:8px; align-items:center; }
+    .pdf-toolbar span { font-size:11px; color:#DDD; cursor:pointer; }
+    .pdf-toolbar input { width:38px; background:#444; border:1px solid #666; border-radius:3px; color:#DDD; font-size:11px; text-align:center; padding:1px 3px; font-family:inherit; outline:none; }
+    .pdf-sep { width:1px; height:14px; background:#777; margin:0 4px; }
+    .pdf-page { background:#fff; width:100%; max-width:760px; border-radius:2px; padding:56px 68px 80px; box-shadow:0 2px 12px rgba(0,0,0,.25); color:#1A1A1A; position:relative; }
+    .pdf-title { text-align:center; border-bottom:2px solid #1A1A1A; padding-bottom:14px; margin-bottom:24px; }
+    .pdf-title h1 { font-size:16px; font-weight:700; letter-spacing:.3px; margin-bottom:3px; }
+    .pdf-title p { font-size:10px; color:#666; }
+    .pdf-parties { display:grid; grid-template-columns:1fr 1fr; gap:16px; background:#F8F9FA; padding:14px; border-radius:4px; margin-bottom:22px; border:1px solid #EBEBEB; }
+    .party h3 { font-size:9px; text-transform:uppercase; letter-spacing:.4px; color:#888; margin-bottom:5px; }
+    .party p { font-size:11px; font-weight:600; margin-bottom:1px; }
+    .party span { font-size:10px; color:#555; }
+    .psec { margin-bottom:20px; }
+    .psec h2 { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; border-left:3px solid #1A1A1A; padding-left:7px; margin-bottom:7px; }
+    .psec p { font-size:11px; line-height:1.75; color:#333; }
+    .hr { background:rgba(217,48,37,.12); border-bottom:2px solid #D93025; cursor:pointer; border-radius:2px; padding:1px 2px; transition:background .2s; }
+    .hr:hover { background:rgba(217,48,37,.22); }
+    .hw { background:rgba(227,116,0,.12); border-bottom:2px solid #E37400; cursor:pointer; border-radius:2px; padding:1px 2px; transition:background .2s; }
+    .hw:hover { background:rgba(227,116,0,.22); }
+    .ha { background:rgba(26,115,232,.1); border-bottom:2px solid #1A73E8; cursor:pointer; border-radius:2px; padding:1px 2px; transition:background .2s; }
+    .ha:hover { background:rgba(26,115,232,.2); }
+    .hbadge { display:inline-flex; font-size:8px; font-weight:700; padding:1px 5px; border-radius:3px; vertical-align:middle; margin-left:3px; position:relative; top:-1px; }
+    .br { background:#D93025; color:#fff; } .bw { background:#E37400; color:#fff; } .ba { background:#1A73E8; color:#fff; }
+    .hr.pulsing { animation:hlPulseR .75s ease; }
+    .hw.pulsing { animation:hlPulseW .75s ease; }
+    .ha.pulsing { animation:hlPulseA .75s ease; }
+
+    /* Tooltip */
+    .tooltip { display:none; position:fixed; z-index:999; background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:14px; width:280px; box-shadow:0 6px 28px rgba(0,0,0,.16); }
+    .tooltip.show { display:block; animation:slideUp .15s ease; }
+    .tt-head { display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+    .tt-badge { font-size:9px; font-weight:700; padding:2px 7px; border-radius:4px; color:#fff; }
+    .tt-title { font-size:12px; font-weight:600; color:var(--t1); }
+    .tt-body { font-size:11px; color:var(--t2); line-height:1.6; margin-bottom:10px; }
+    .tt-suggest { background:#F8F9FA; border-left:3px solid var(--teal); padding:8px 10px; border-radius:0 4px 4px 0; font-size:11px; color:var(--t1); margin-bottom:10px; font-style:italic; }
+    .tt-btns { display:flex; gap:7px; }
+    .btn-accept { background:var(--teal); color:#fff; border:none; padding:5px 12px; border-radius:5px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; transition:.15s; }
+    .btn-accept:hover { background:#00796B; }
+    .btn-dismiss { background:#fff; color:var(--t2); border:1px solid var(--border); padding:5px 12px; border-radius:5px; font-size:11px; cursor:pointer; font-family:inherit; }
+    .btn-dismiss:hover { background:var(--bg3); }
+
+    /* Ask AI response */
+    .ask-response { background:var(--teal-dim); border:1px solid rgba(0,137,123,.2); border-radius:8px; padding:10px 12px; font-size:11px; color:var(--t1); line-height:1.6; animation:slideUp .2s ease; }
+    .ask-response strong { color:var(--teal); }
+
+    /* AI Panel */
+    .ai-panel { width:316px; background:#FFFFFF; border-left:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; }
+    .aip-head { padding:12px 15px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; background:#FAFAFA; }
+    .aip-head h3 { font-size:13px; font-weight:600; color:var(--t1); }
+    .live-badge { background:#00897B; color:#fff; font-size:9px; font-weight:700; padding:2px 6px; border-radius:4px; margin-left:auto; }
+    .role-sw { padding:10px 14px; border-bottom:1px solid var(--border); background:#FAFAFA; }
+    .role-sw label { font-size:9px; text-transform:uppercase; letter-spacing:.5px; color:var(--t3); display:block; margin-bottom:7px; }
+    .rtabs { display:flex; gap:3px; }
+    .rtab { flex:1; padding:4px; background:#FFFFFF; border:1px solid var(--border); border-radius:5px; font-size:10px; font-weight:500; color:var(--t2); cursor:pointer; text-align:center; transition:.15s; font-family:inherit; }
+    .rtab.active { background:var(--teal-dim); border-color:var(--teal); color:var(--teal); font-weight:600; }
+    .rtab:hover:not(.active) { background:var(--bg3); }
+    .aip-body { flex:1; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:12px; background:#FAFAFA; }
+    .sum-card { background:#FFFFFF; border:1px solid var(--border); border-radius:8px; padding:11px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .sum-card h4 { font-size:11px; font-weight:600; color:var(--teal); margin-bottom:7px; }
+    .sum-card p { font-size:11px; color:var(--t2); line-height:1.6; }
+    .slabel { font-size:9px; text-transform:uppercase; letter-spacing:.5px; color:var(--t3); margin-bottom:8px; display:block; }
+    .citems { display:flex; flex-direction:column; gap:7px; }
+    .ci { background:#FFFFFF; border:1px solid var(--border); border-radius:6px; padding:9px 11px; border-left:3px solid; cursor:pointer; transition:.15s; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+    .ci:hover { box-shadow:0 2px 8px rgba(0,0,0,.1); transform:translateX(2px); }
+    .ci.r { border-left-color:var(--risk); } .ci.w { border-left-color:var(--orange); } .ci.i { border-left-color:var(--blue); }
+    .ci-tag { font-size:9px; font-weight:700; padding:1px 6px; border-radius:3px; display:inline-block; margin-bottom:3px; }
+    .tr { background:var(--risk-dim); color:var(--risk); } .tw { background:var(--orange-dim); color:var(--orange); } .ti { background:var(--blue-dim); color:var(--blue); }
+    .ci h5 { font-size:11px; font-weight:600; margin-bottom:2px; color:var(--t1); }
+    .ci p { font-size:10px; color:var(--t2); line-height:1.5; }
+    .rc { display:none; flex-direction:column; gap:12px; opacity:0; transition:opacity .15s ease; }
+    .rc.active { display:flex; }
+    .rc.visible { opacity:1; }
+    .aip-ask { padding:11px 14px; border-top:1px solid var(--border); background:#FFFFFF; }
+    .ask-input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:7px; padding:7px 11px; font-size:11px; color:var(--t1); font-family:inherit; outline:none; transition:border-color .2s; }
+    .ask-input:focus { border-color:var(--teal); background:#fff; }
+    .ask-input::placeholder { color:var(--t3); }
+
+    /* ===== SCREEN 2: APPROVAL FLOW ===== */
+    #s2 { flex-direction:column; overflow-y:auto; background:var(--bg); }
+    .appr-wrap { padding:24px 32px; max-width:1080px; margin:0 auto; width:100%; }
+    .appr-head { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+    .appr-head h2 { font-size:19px; font-weight:700; color:var(--t1); }
+    .auto-badge { background:var(--teal); color:#fff; font-size:10px; font-weight:700; padding:3px 10px; border-radius:4px; }
+    .appr-meta { margin-left:auto; text-align:right; }
+    .appr-meta p { font-size:11px; color:var(--t2); }
+    .appr-meta strong { color:var(--teal); }
+    .prog-wrap { margin-bottom:28px; }
+    .prog-labels { display:flex; justify-content:space-between; margin-bottom:5px; }
+    .prog-labels span { font-size:10px; color:var(--t3); }
+    .prog-track { height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+    .prog-fill { height:100%; background:var(--teal); border-radius:2px; width:0; transition:width 1s ease; }
+    .chain { display:flex; align-items:flex-start; margin-bottom:28px; }
+    .step { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+    .step:not(:last-child)::after { content:''; position:absolute; top:27px; left:58%; width:84%; height:2px; background:var(--border); z-index:0; }
+    .step.done:not(:last-child)::after { background:var(--teal); }
+    .step-node { width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; border:2px solid; background:#fff; position:relative; z-index:1; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+    .step-node.done { border-color:var(--teal); background:rgba(0,137,123,.08); }
+    .step-node.prog { border-color:var(--orange); background:rgba(227,116,0,.08); animation:pulse 2s infinite; }
+    .step-node.pend { border-color:var(--border); background:#FAFAFA; }
+    .step-badge { position:absolute; bottom:-2px; right:-2px; width:17px; height:17px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; border:2px solid #F5F5F5; }
+    .sb-done { background:var(--teal); color:#fff; }
+    .sb-prog { background:var(--orange); color:#fff; }
+    .sb-pend { background:var(--t3); color:#fff; }
+    .step-info { text-align:center; }
+    .step-name { font-size:13px; font-weight:600; margin-bottom:2px; color:var(--t1); }
+    .step-role { font-size:10px; color:var(--t2); margin-bottom:4px; }
+    .step-eta { font-size:10px; padding:2px 8px; border-radius:4px; font-weight:500; display:inline-block; }
+    .eta-d { background:rgba(0,137,123,.1); color:var(--teal); }
+    .eta-p { background:rgba(227,116,0,.1); color:var(--orange); }
+    .eta-w { background:var(--bg3); color:var(--t3); border:1px solid var(--border); }
+    .brief-btn { margin-top:7px; background:#fff; border:1px solid var(--border); color:var(--t2); padding:3px 10px; border-radius:4px; font-size:10px; cursor:pointer; font-family:inherit; transition:.15s; display:block; }
+    .brief-btn:hover { border-color:var(--teal); color:var(--teal); }
+    .remind-btn { margin-top:5px; background:var(--orange-dim); border:1px solid rgba(227,116,0,.3); color:var(--orange); padding:3px 10px; border-radius:4px; font-size:10px; cursor:pointer; font-family:inherit; font-weight:600; transition:.15s; display:block; }
+    .remind-btn:hover { background:var(--orange); color:#fff; }
+    .brief-panel { display:none; background:#fff; border:1px solid var(--border); border-radius:9px; padding:14px; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    .brief-panel.show { display:block; animation:sd .2s ease; }
+    .brief-panel h4 { font-size:12px; font-weight:600; color:var(--teal); margin-bottom:9px; }
+    .brief-panel p { font-size:11px; color:var(--t2); line-height:1.7; }
+    .brief-btns { display:flex; gap:7px; margin-top:10px; }
+    .appr-bottom { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .apanel { background:#fff; border:1px solid var(--border); border-radius:10px; padding:15px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .apanel-head { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+    .apanel-head h3 { font-size:13px; font-weight:600; color:var(--t1); }
+    .apanel-sub { font-size:10px; color:var(--t3); margin-bottom:10px; }
+    .ri { display:flex; align-items:flex-start; gap:9px; padding:7px 0; border-bottom:1px solid var(--border2); }
+    .ri:last-child { border-bottom:none; }
+    .rdot { width:7px; height:7px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+    .ri p { font-size:11px; color:var(--t2); line-height:1.5; }
+    .ri strong { color:var(--t1); }
+
+    /* ===== SCREEN 3: AI SEARCH ===== */
+    #s3 { flex-direction:column; overflow:hidden; background:var(--bg); }
+    .srch-head { padding:18px 28px; border-bottom:1px solid var(--border); background:#fff; flex-shrink:0; }
+    .srch-head h2 { font-size:15px; font-weight:700; margin-bottom:3px; color:var(--t1); }
+    .srch-head > p { font-size:11px; color:var(--t2); margin-bottom:12px; }
+    .srch-bar { display:flex; gap:8px; align-items:center; }
+    .srch-wrap { flex:1; position:relative; }
+    .srch-wrap input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:9px 14px 9px 38px; font-size:13px; color:var(--t1); font-family:inherit; outline:none; transition:border-color .2s; }
+    .srch-wrap input:focus { border-color:var(--teal); background:#fff; box-shadow:0 0 0 3px var(--teal-dim); }
+    .srch-ico { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--t3); font-size:15px; }
+    .srch-btn { background:var(--teal); color:#fff; border:none; padding:9px 18px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:.15s; }
+    .srch-btn:hover:not(:disabled) { background:#00796B; }
+    .srch-btn:disabled { opacity:.7; cursor:default; }
+    .chips { display:flex; gap:7px; margin-top:9px; flex-wrap:wrap; }
+    .chip { background:#fff; border:1px solid var(--border); border-radius:20px; padding:3px 11px; font-size:11px; color:var(--t2); cursor:pointer; transition:.15s; }
+    .chip:hover { border-color:var(--teal); color:var(--teal); background:var(--teal-dim); }
+    .srch-body { flex:1; display:grid; grid-template-columns:1fr 360px; overflow:hidden; position:relative; }
+    /* Loading overlay */
+    .srch-loading { display:none; position:absolute; top:0; left:0; right:360px; bottom:0; background:var(--bg); z-index:10; align-items:center; justify-content:center; flex-direction:column; gap:12px; }
+    .srch-loading.show { display:flex; animation:fadeIn .1s ease; }
+    .loading-bar { width:200px; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+    .loading-fill { height:100%; background:var(--teal); border-radius:2px; }
+    .loading-fill.run { animation:loadAnim .55s ease forwards; }
+    .loading-text { font-size:12px; color:var(--t2); }
+    .srch-results { padding:18px 22px; overflow-y:auto; border-right:1px solid var(--border); background:var(--bg); transition:opacity .2s ease; }
+    .res-meta { font-size:11px; color:var(--t3); margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+    .res-count { background:rgba(0,137,123,.1); color:var(--teal); font-weight:600; padding:1px 8px; border-radius:4px; font-size:11px; }
+    .doc-card { background:#fff; border:1px solid var(--border); border-radius:9px; padding:13px 15px; margin-bottom:11px; cursor:default; transition:.15s; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .doc-card:hover { border-color:var(--teal); box-shadow:0 2px 10px rgba(0,137,123,.12); }
+    .dc-head { display:flex; align-items:flex-start; gap:9px; margin-bottom:9px; }
+    .dc-ico { width:34px; height:34px; background:rgba(250,15,0,.08); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+    .dc-info { flex:1; }
+    .dc-name { font-size:12px; font-weight:600; margin-bottom:2px; color:var(--t1); }
+    .dc-meta { font-size:10px; color:var(--t3); }
+    .dc-rbadge { font-size:10px; font-weight:600; padding:2px 7px; border-radius:4px; border:1px solid; white-space:nowrap; flex-shrink:0; }
+    .badge-risk { background:var(--risk-dim); color:var(--risk); border-color:rgba(217,48,37,.2); }
+    .badge-review { background:var(--orange-dim); color:var(--orange); border-color:rgba(227,116,0,.2); }
+    .badge-ok { background:rgba(0,137,123,.1); color:var(--teal); border-color:rgba(0,137,123,.25); }
+    .dc-excerpt { background:var(--bg3); border-radius:6px; padding:9px 11px; margin-bottom:9px; font-size:11px; color:var(--t2); line-height:1.6; border:1px solid var(--border2); }
+    .dc-excerpt strong { color:var(--risk); }
+    .dc-excerpt strong.ok { color:var(--teal); }
+    .dc-actions { display:flex; gap:7px; }
+    .btn-doc { background:#fff; border:1px solid var(--border); color:var(--t2); padding:4px 11px; border-radius:5px; font-size:11px; cursor:pointer; font-family:inherit; transition:.15s; }
+    .btn-doc:hover { border-color:var(--teal); color:var(--teal); }
+    .btn-doc-primary { background:var(--teal); border:none; color:#fff; padding:4px 11px; border-radius:5px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; transition:.15s; }
+    .btn-doc-primary:hover { background:#00796B; }
+    .synth-panel { padding:18px; overflow-y:auto; background:#fff; border-left:1px solid var(--border); }
+    .synth-panel h3 { font-size:13px; font-weight:600; margin-bottom:3px; color:var(--t1); }
+    .synth-panel > p { font-size:11px; color:var(--t3); margin-bottom:14px; }
+    .ins-card { background:rgba(0,137,123,.06); border:1px solid rgba(0,137,123,.2); border-radius:8px; padding:12px; margin-bottom:11px; }
+    .ins-card h4 { font-size:11px; font-weight:600; color:var(--teal); margin-bottom:6px; }
+    .ins-card p { font-size:11px; color:var(--t2); line-height:1.6; }
+    .synth-ans { background:var(--bg3); border:1px solid var(--border); border-radius:9px; padding:13px; margin-bottom:11px; }
+    .synth-ans p { font-size:11px; color:var(--t2); line-height:1.7; }
+    .synth-ans strong { color:var(--t1); }
+    .synth-sources { margin-top:10px; padding-top:10px; border-top:1px solid var(--border2); }
+    .synth-sources p { font-size:10px; color:var(--t3); margin-bottom:5px; }
+    .src-tag { display:inline-block; background:#fff; border:1px solid var(--border); border-radius:3px; padding:2px 7px; font-size:10px; color:var(--t2); margin:2px 2px 2px 0; cursor:pointer; transition:.15s; }
+    .src-tag:hover { border-color:var(--teal); color:var(--teal); background:var(--teal-dim); }
+
+    /* ===== SCREEN 4: SALES ===== */
+    #s4 { flex-direction:column; overflow:hidden; background:var(--bg); }
+    .sales-head { padding:14px 22px; border-bottom:1px solid var(--border); background:#fff; display:flex; align-items:center; gap:14px; flex-shrink:0; }
+    .sales-head h2 { font-size:15px; font-weight:700; color:var(--t1); }
+    .sales-head p { font-size:11px; color:var(--t2); }
+    .sales-ctx { margin-left:auto; text-align:right; }
+    .stabs { display:flex; padding:0 22px; border-bottom:1px solid var(--border); background:#fff; flex-shrink:0; }
+    .stab { padding:11px 18px; border:none; background:transparent; color:var(--t2); font-size:13px; font-weight:500; cursor:pointer; border-bottom:2px solid transparent; transition:.15s; font-family:inherit; display:flex; align-items:center; gap:6px; }
+    .stab.active { color:var(--teal); border-bottom-color:var(--teal); font-weight:600; }
+    .stab:hover:not(.active) { color:var(--t1); }
+    .sbody { flex:1; overflow:hidden; }
+    .spane { display:none; height:100%; }
+    .spane.active { display:flex; animation:fadeIn .12s ease; }
+
+    /* CREATE TAB */
+    #pc { flex-direction:row; overflow:hidden; }
+    .cl { flex:1; padding:20px; overflow-y:auto; border-right:1px solid var(--border); background:var(--bg); }
+    .cr { flex:1; padding:20px; overflow-y:auto; background:var(--bg); }
+    .cl h3,.cr h3 { font-size:13px; font-weight:600; margin-bottom:3px; color:var(--t1); }
+    .cl>p,.cr>p { font-size:11px; color:var(--t3); margin-bottom:14px; }
+    .txt-block { background:#fff; border:1px solid var(--border); border-radius:8px; padding:14px; font-size:11px; color:var(--t2); line-height:1.8; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .pre-hint { background:rgba(0,137,123,.07); border:1px solid rgba(0,137,123,.2); border-radius:7px; padding:9px 12px; font-size:11px; color:var(--teal); margin-bottom:12px; display:flex; align-items:flex-start; gap:7px; line-height:1.5; }
+    .pre-hint-dot { flex-shrink:0; margin-top:3px; width:6px; height:6px; border-radius:50%; background:var(--teal); }
+    .conv-btn { width:100%; background:linear-gradient(135deg,#FA0F00,#FF6B35); border:none; color:#fff; padding:11px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px; transition:.2s; }
+    .conv-btn:hover:not(:disabled) { opacity:.9; transform:translateY(-1px); }
+    .conv-btn:disabled { opacity:.7; cursor:default; transform:none; }
+    .ffbadge { font-size:9px; background:rgba(255,255,255,.25); padding:2px 6px; border-radius:3px; }
+    .vis-placeholder { font-size:11px; color:var(--t3); text-align:center; padding:40px 20px; border:2px dashed var(--border); border-radius:8px; background:#fff; }
+    .vis-output { display:none; flex-direction:column; gap:10px; }
+    .vis-output.show { display:flex; }
+    .vis-output.show > *:nth-child(1) { animation:slideUp .4s ease .05s both; }
+    .vis-output.show > *:nth-child(2) { animation:slideUp .4s ease .4s both; }
+    .vis-output.show > *:nth-child(3) { animation:slideUp .4s ease .7s both; }
+    .vis-card { background:#fff; border:1px solid var(--border); border-radius:11px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    .vc-head { background:linear-gradient(90deg,#FA0F00,#FF6B35); padding:11px 14px; display:flex; align-items:center; justify-content:space-between; }
+    .vc-head h4 { font-size:13px; font-weight:700; color:#fff; }
+    .vc-head span { font-size:10px; color:rgba(255,255,255,.8); }
+    .vc-body { padding:14px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px; }
+    .stat { background:var(--bg3); border:1px solid var(--border2); border-radius:7px; padding:11px; text-align:center; }
+    .stat-n { font-size:20px; font-weight:700; color:var(--teal); display:block; }
+    .stat-l { font-size:9px; color:var(--t3); text-transform:uppercase; letter-spacing:.4px; }
+    .feat-list { display:flex; flex-direction:column; gap:5px; }
+    .feat { display:flex; align-items:center; gap:7px; font-size:11px; color:var(--t2); }
+    .fdot { width:5px; height:5px; border-radius:50%; background:var(--teal); flex-shrink:0; }
+    .pers-card { background:rgba(0,137,123,.06); border:1px solid rgba(0,137,123,.2); border-radius:9px; padding:12px; margin-top:14px; }
+    .pers-card h4 { font-size:11px; font-weight:600; color:var(--teal); margin-bottom:6px; }
+    .pers-card p { font-size:11px; color:var(--t2); line-height:1.6; }
+
+    /* TRACK TAB */
+    #pt { flex-direction:row; overflow:hidden; }
+    .tl { flex:1; padding:20px; overflow-y:auto; border-right:1px solid var(--border); background:var(--bg); }
+    .tr-right { width:290px; padding:18px; overflow-y:auto; flex-shrink:0; background:#fff; border-left:1px solid var(--border); }
+    .sent-info { background:#fff; border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:18px; display:flex; align-items:center; gap:11px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .sent-av { width:38px; height:38px; background:linear-gradient(135deg,#667EEA,#764BA2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; color:#fff; }
+    .hmap { border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .hmap-hd { background:var(--bg3); padding:9px 13px; font-size:11px; font-weight:600; color:var(--t2); display:flex; justify-content:space-between; border-bottom:1px solid var(--border); }
+    .hrow { display:flex; align-items:center; padding:9px 13px; border-bottom:1px solid var(--border2); gap:11px; cursor:pointer; transition:background .15s; }
+    .hrow:last-child { border-bottom:none; }
+    .hrow:hover { background:var(--bg3); }
+    .hrow.expanded { background:var(--teal-dim); }
+    .sec-n { font-size:11px; color:var(--t1); width:155px; flex-shrink:0; }
+    .hbar-t { flex:1; height:19px; background:var(--bg3); border-radius:4px; overflow:hidden; border:1px solid var(--border2); }
+    .hbar { height:100%; border-radius:4px; display:flex; align-items:center; padding-left:7px; font-size:9px; font-weight:700; color:#fff; }
+    .htime { font-size:11px; color:var(--t2); width:48px; text-align:right; flex-shrink:0; }
+    .hrow-detail { display:none; padding:10px 13px 12px; background:rgba(0,137,123,.05); border-bottom:1px solid rgba(0,137,123,.12); font-size:11px; color:var(--t2); line-height:1.6; }
+    .hrow-detail.show { display:block; animation:slideUp .15s ease; }
+    .hrow-detail strong { color:var(--teal); font-weight:600; }
+    .ai-ins { background:rgba(0,137,123,.06); border:1px solid rgba(0,137,123,.2); border-radius:9px; padding:12px; margin-bottom:11px; }
+    .ai-ins h4 { font-size:11px; font-weight:600; color:var(--teal); margin-bottom:7px; }
+    .ai-ins p { font-size:11px; color:var(--t2); line-height:1.6; }
+    .ai-ins.red { background:var(--risk-dim); border-color:rgba(217,48,37,.25); }
+    .ai-ins.red h4 { color:var(--risk); }
+
+    /* PREPARE TAB */
+    #pp { flex-direction:column; padding:22px; overflow-y:auto; background:var(--bg); }
+    .prep-head { margin-bottom:18px; }
+    .prep-head h3 { font-size:15px; font-weight:700; margin-bottom:3px; color:var(--t1); }
+    .prep-head p { font-size:12px; color:var(--t2); }
+    .obj-card { background:#fff; border:1px solid var(--border); border-radius:11px; padding:15px; margin-bottom:13px; transition:.15s; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .obj-card:hover { border-color:var(--teal); box-shadow:0 3px 12px rgba(0,137,123,.12); }
+    .obj-h { display:flex; align-items:flex-start; gap:9px; margin-bottom:10px; }
+    .obj-num { width:23px; height:23px; background:var(--risk-dim); color:var(--risk); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; border:1px solid rgba(217,48,37,.2); }
+    .obj-text { font-size:13px; font-weight:600; line-height:1.4; color:var(--t1); }
+    .obj-trigger { font-size:10px; color:var(--t3); margin-bottom:9px; padding-left:32px; }
+    .obj-trigger span { color:var(--orange); font-weight:500; }
+    .ai-resp { background:var(--bg3); border-left:3px solid var(--teal); border-radius:0 8px 8px 0; padding:11px; margin-left:32px; border:1px solid var(--border2); border-left:3px solid var(--teal); }
+    .ai-resp-lbl { font-size:9px; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px; }
+    .ai-resp p { font-size:11px; color:var(--t2); line-height:1.6; }
+    .use-btn { background:var(--teal); color:#fff; border:none; padding:5px 13px; border-radius:5px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; margin-top:9px; margin-left:32px; transition:.15s; }
+    .use-btn:hover { background:#00796B; }
+    .use-btn.copied { background:var(--blue); }
+
+    /* ===== SCREEN 5: CAMPAIGN CREATIVE STUDIO ===== */
+    #s5 { flex-direction:column; overflow:hidden; background:var(--bg); }
+    .camp-head { padding:14px 22px; border-bottom:1px solid var(--border); background:#fff; display:flex; align-items:center; gap:14px; flex-shrink:0; flex-wrap:wrap; }
+    .camp-head h2 { font-size:15px; font-weight:700; color:var(--t1); }
+    .camp-head p { font-size:11px; color:var(--t2); }
+    .camp-ctx { margin-left:auto; text-align:right; }
+    .firefly-badge { background:linear-gradient(135deg,#FA0F00,#FF6B35); color:#fff; font-size:9px; font-weight:700; padding:3px 9px; border-radius:4px; white-space:nowrap; }
+    .semrush-badge { background:linear-gradient(135deg,#FF7A00,#FFAA00); color:#fff; font-size:9px; font-weight:700; padding:3px 9px; border-radius:4px; white-space:nowrap; }
+    .ctabs { display:flex; padding:0 22px; border-bottom:1px solid var(--border); background:#fff; flex-shrink:0; }
+    .ctab { padding:11px 18px; border:none; background:transparent; color:var(--t2); font-size:13px; font-weight:500; cursor:pointer; border-bottom:2px solid transparent; transition:.15s; font-family:inherit; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+    .ctab.active { color:var(--teal); border-bottom-color:var(--teal); font-weight:600; }
+    .ctab:hover:not(.active) { color:var(--t1); }
+    .cbody { flex:1; overflow:hidden; }
+    .cpane { display:none; height:100%; }
+    .cpane.active { display:flex; animation:fadeIn .12s ease; }
+
+    /* Tab 1 — Brief Extraction */
+    #cb1 { flex-direction:row; overflow:hidden; }
+    .brief-left { flex:1; padding:20px; overflow-y:auto; border-right:1px solid var(--border); background:var(--bg); }
+    .brief-right { width:360px; padding:20px; overflow-y:auto; background:var(--bg); flex-shrink:0; }
+    .deck-preview { background:#fff; border:1px solid var(--border); border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:14px; }
+    .deck-thumb { background:linear-gradient(135deg,#1A1A2E,#16213E,#0F3460); padding:28px 24px; text-align:center; position:relative; }
+    .deck-thumb h3 { font-size:14px; font-weight:700; color:#fff; margin-bottom:5px; line-height:1.4; }
+    .deck-thumb p { font-size:10px; color:rgba(255,255,255,.6); }
+    .deck-slide-count { position:absolute; top:8px; right:10px; font-size:9px; color:rgba(255,255,255,.5); background:rgba(255,255,255,.1); padding:2px 7px; border-radius:10px; }
+    .deck-meta { padding:10px 14px; display:flex; gap:8px; align-items:center; }
+    .deck-meta p { font-size:11px; color:var(--t2); }
+    .deck-meta span { font-size:10px; color:var(--t3); }
+    .deck-slides { padding:0 14px 14px; display:flex; gap:6px; }
+    .slide-thumb { flex:1; height:48px; border-radius:5px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:8px; color:var(--t3); text-align:center; padding:4px; background:#fff; }
+    .slide-thumb.active-s { border-color:var(--teal); background:var(--teal-dim); color:var(--teal); font-weight:600; }
+    .upload-hint { background:rgba(0,137,123,.06); border:1px dashed rgba(0,137,123,.3); border-radius:8px; padding:14px; font-size:11px; color:var(--teal); text-align:center; cursor:pointer; transition:.15s; }
+    .upload-hint:hover { background:var(--teal-dim); }
+    .extract-panel { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .extract-panel h4 { font-size:12px; font-weight:600; color:var(--t1); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .extract-steps { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    .ext-step { display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:6px; background:var(--bg3); border:1px solid var(--border2); font-size:11px; color:var(--t2); transition:all .3s; }
+    .ext-step.done { background:rgba(0,137,123,.07); border-color:rgba(0,137,123,.2); color:var(--teal); }
+    .ext-step.active { background:rgba(227,116,0,.07); border-color:rgba(227,116,0,.2); color:var(--orange); }
+    .ext-icon { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; flex-shrink:0; background:rgba(0,0,0,.08); }
+    .ext-step.done .ext-icon { background:var(--teal); color:#fff; }
+    .ext-step.active .ext-icon { background:var(--orange); color:#fff; }
+    .field-grid { display:flex; flex-direction:column; gap:8px; }
+    .brief-field { background:var(--bg3); border:1px solid var(--border); border-radius:7px; padding:9px 12px; opacity:0; transform:translateY(6px); transition:opacity .35s ease, transform .35s ease; }
+    .brief-field.revealed { opacity:1; transform:translateY(0); }
+    .bf-label { font-size:9px; text-transform:uppercase; letter-spacing:.5px; color:var(--t3); margin-bottom:3px; }
+    .bf-value { font-size:12px; font-weight:600; color:var(--t1); }
+    .bf-value.highlight { color:var(--teal); }
+    .generate-cta { width:100%; background:linear-gradient(135deg,#FA0F00,#FF6B35); border:none; color:#fff; padding:12px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:14px; display:flex; align-items:center; justify-content:center; gap:8px; transition:.2s; opacity:0; }
+    .generate-cta.show { opacity:1; animation:slideUp .4s ease .05s both; }
+    .generate-cta:hover { opacity:.9; transform:translateY(-1px); }
+
+    /* Tab 2 — Generate Creatives */
+    #cb2 { flex-direction:column; padding:20px; overflow-y:auto; background:var(--bg); gap:16px; }
+    .gen-toolbar { display:flex; align-items:center; gap:12px; flex-shrink:0; flex-wrap:wrap; }
+    .gen-toolbar h3 { font-size:14px; font-weight:700; color:var(--t1); }
+    .gen-toolbar p { font-size:11px; color:var(--t2); }
+    .gen-all-btn { margin-left:auto; background:linear-gradient(135deg,#FA0F00,#FF6B35); border:none; color:#fff; padding:9px 20px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; transition:.2s; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+    .gen-all-btn:hover:not(:disabled) { opacity:.9; transform:translateY(-1px); }
+    .gen-all-btn:disabled { opacity:.6; cursor:default; transform:none; }
+    .platform-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .plat-card { background:#fff; border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.07); display:flex; flex-direction:column; }
+    .plat-head { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
+    .plat-head h4 { font-size:12px; font-weight:700; color:#fff; }
+    .plat-format { font-size:9px; color:rgba(255,255,255,.8); background:rgba(255,255,255,.15); padding:2px 7px; border-radius:3px; }
+    .ph-instagram { background:linear-gradient(135deg,#833AB4,#FD1D1D,#F77737); }
+    .ph-linkedin { background:linear-gradient(135deg,#0077B5,#00A0DC); }
+    .ph-youtube { background:linear-gradient(135deg,#FF0000,#CC0000); }
+    .ph-google { background:linear-gradient(135deg,#4285F4,#34A853); }
+    .semrush-chip { margin:8px 14px; background:rgba(255,122,0,.1); border:1px solid rgba(255,122,0,.25); border-radius:6px; padding:6px 9px; display:flex; gap:6px; align-items:flex-start; }
+    .semrush-chip span { font-size:9px; font-weight:700; color:#FF7A00; text-transform:uppercase; letter-spacing:.4px; flex-shrink:0; margin-top:1px; }
+    .semrush-chip p { font-size:10px; color:var(--t2); line-height:1.4; }
+    .plat-gen-btn { margin:0 14px 10px; background:#fff; border:1px solid var(--border); color:var(--t2); padding:7px 12px; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit; transition:.15s; display:flex; align-items:center; justify-content:center; gap:6px; }
+    .plat-gen-btn:hover:not(:disabled) { border-color:var(--red); color:var(--red); }
+    .plat-gen-btn:disabled { opacity:.5; cursor:default; }
+    .creative-output { display:none; margin:0 14px 14px; border-radius:8px; overflow:hidden; border:1px solid var(--border); }
+    .creative-output.show { display:block; animation:slideUp .35s ease; }
+    .ig-mock { background:linear-gradient(135deg,#667EEA,#764BA2,#00897B); padding:20px; text-align:center; position:relative; min-height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .ig-mock .ig-stat { font-size:32px; font-weight:800; color:#fff; line-height:1; }
+    .ig-mock .ig-label { font-size:11px; color:rgba(255,255,255,.85); margin-top:4px; }
+    .ig-mock .ig-sub { font-size:9px; color:rgba(255,255,255,.65); margin-top:2px; }
+    .ig-mock .ig-badge { position:absolute; top:8px; right:8px; background:rgba(255,255,255,.2); border-radius:3px; padding:2px 6px; font-size:8px; color:#fff; }
+    .li-mock { background:#fff; padding:12px; }
+    .li-mock-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+    .li-av { width:32px; height:32px; background:linear-gradient(135deg,#0077B5,#00A0DC); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; }
+    .li-mock p.li-text { font-size:10px; color:#1A1A1A; line-height:1.5; margin-bottom:8px; }
+    .li-stats-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .li-stat-pill { background:#EEF3F8; border-radius:4px; padding:4px 8px; font-size:9px; font-weight:600; color:#0077B5; }
+    .yt-mock { background:#0F0F0F; padding:16px; min-height:90px; display:flex; flex-direction:column; justify-content:flex-end; position:relative; }
+    .yt-mock .yt-title { font-size:13px; font-weight:700; color:#fff; line-height:1.3; margin-bottom:4px; }
+    .yt-mock .yt-sub { font-size:9px; color:rgba(255,255,255,.6); }
+    .yt-play { position:absolute; top:50%; right:16px; transform:translateY(-50%); width:36px; height:36px; background:rgba(255,0,0,.85); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+    .gd-mock { background:#fff; padding:10px 12px; display:flex; align-items:center; gap:10px; }
+    .gd-logo { width:40px; height:40px; background:linear-gradient(135deg,#4285F4,#34A853); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; flex-shrink:0; }
+    .gd-text { flex:1; }
+    .gd-text p { font-size:10px; font-weight:600; color:#1A1A1A; margin-bottom:2px; }
+    .gd-text span { font-size:9px; color:#5F6368; }
+    .gd-cta-btn { background:#FA0F00; color:#fff; border:none; border-radius:4px; padding:5px 10px; font-size:9px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; }
+
+    /* Tab 3 — Performance Forecast */
+    #cb3 { flex-direction:row; overflow:hidden; }
+    .forecast-left { flex:1; padding:20px; overflow-y:auto; border-right:1px solid var(--border); background:var(--bg); }
+    .forecast-right { width:320px; padding:18px; overflow-y:auto; flex-shrink:0; background:#fff; border-left:1px solid var(--border); }
+    .metric-selector { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+    .msb { background:#fff; border:1px solid var(--border); border-radius:20px; padding:4px 14px; font-size:11px; color:var(--t2); cursor:pointer; font-family:inherit; transition:.15s; }
+    .msb.active { background:var(--teal-dim); border-color:var(--teal); color:var(--teal); font-weight:600; }
+    .msb:hover:not(.active) { border-color:var(--teal); color:var(--teal); }
+    .chart-container { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.06); margin-bottom:14px; }
+    .chart-container h4 { font-size:12px; font-weight:600; color:var(--t1); margin-bottom:14px; }
+    .chart-row { margin-bottom:12px; }
+    .chart-label { font-size:11px; color:var(--t2); margin-bottom:4px; display:flex; justify-content:space-between; }
+    .chart-label strong { color:var(--t1); }
+    .chart-track { height:22px; background:var(--bg3); border-radius:5px; overflow:visible; border:1px solid var(--border2); position:relative; }
+    .chart-bar { height:100%; border-radius:5px; display:flex; align-items:center; padding-left:10px; font-size:10px; font-weight:700; color:#fff; width:0; transition:width 1.2s ease; }
+    .chart-avg-line { position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--orange); opacity:.8; pointer-events:none; }
+    .chart-avg-label { position:absolute; top:-18px; font-size:9px; color:var(--orange); font-weight:600; white-space:nowrap; left:4px; }
+    .avg-note { font-size:10px; color:var(--t3); margin-top:8px; display:flex; align-items:center; gap:5px; }
+    .avg-dot { width:10px; height:2px; background:var(--orange); border-radius:1px; flex-shrink:0; }
+    .forecast-kpi { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+    .fkpi { background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .fkpi-n { font-size:18px; font-weight:700; color:var(--teal); }
+    .fkpi-l { font-size:9px; color:var(--t3); text-transform:uppercase; letter-spacing:.4px; margin-top:2px; }
+    .intel-card { background:rgba(255,122,0,.06); border:1px solid rgba(255,122,0,.2); border-radius:9px; padding:13px; margin-bottom:11px; }
+    .intel-card h4 { font-size:11px; font-weight:600; color:#FF7A00; margin-bottom:7px; }
+    .intel-card p { font-size:11px; color:var(--t2); line-height:1.6; }
+    .intel-card ul { margin:6px 0 0 14px; }
+    .intel-card ul li { font-size:11px; color:var(--t2); line-height:1.7; }
+    .sched-card { background:rgba(0,137,123,.06); border:1px solid rgba(0,137,123,.2); border-radius:9px; padding:13px; margin-bottom:11px; }
+    .sched-card h4 { font-size:11px; font-weight:600; color:var(--teal); margin-bottom:9px; }
+    .sched-row { display:flex; align-items:center; gap:9px; padding:5px 0; border-bottom:1px solid rgba(0,137,123,.1); }
+    .sched-row:last-child { border-bottom:none; }
+    .sched-plat { font-size:10px; font-weight:600; color:var(--t1); width:70px; flex-shrink:0; }
+    .sched-time { font-size:10px; color:var(--t2); }
+    .sched-badge { font-size:9px; font-weight:600; padding:1px 7px; border-radius:3px; margin-left:auto; }
+    .sb-peak { background:rgba(217,48,37,.1); color:var(--risk); }
+    .sb-high { background:rgba(227,116,0,.1); color:var(--orange); }
+    .insight-strip { background:linear-gradient(135deg,#FA0F00,#FF6B35); border-radius:9px; padding:12px 14px; }
+    .insight-strip h4 { font-size:11px; font-weight:700; color:#fff; margin-bottom:8px; }
+    .insight-strip p { font-size:11px; color:rgba(255,255,255,.9); line-height:1.6; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:4px; height:4px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+    ::-webkit-scrollbar-thumb:hover { background:#C0C0C0; }
+  </style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="adobe-mark">Ac</div>
+  <span class="product-name">Adobe Acrobat</span>
+  <div class="file-pill">&#128196; NexaCloud_Enterprise_Agreement_Q2_2026.pdf &nbsp;&middot;&nbsp; Meridian Technologies</div>
+  <div class="topbar-actions">
+    <button class="btn-share" onclick="toggleShare()">Share</button>
+    <button class="btn-create">+ Create</button>
+    <div class="avatar">SC</div>
+  </div>
+  <div class="share-pop" id="share-pop">
+    <h4>Shared with 4 reviewers</h4>
+    <div class="share-person">
+      <div class="sp-av" style="background:var(--teal)">SC</div>
+      <div><div class="sp-name">Sarah Chen</div><div class="sp-role">Legal Manager</div></div>
+      <span class="sp-status sp-done">Approved</span>
+    </div>
+    <div class="share-person">
+      <div class="sp-av" style="background:var(--orange)">RP</div>
+      <div><div class="sp-name">Raj Patel</div><div class="sp-role">Sales Director</div></div>
+      <span class="sp-status sp-pend">In Review</span>
+    </div>
+    <div class="share-person">
+      <div class="sp-av" style="background:#9C27B0">MS</div>
+      <div><div class="sp-name">Maya Singh</div><div class="sp-role">CFO</div></div>
+      <span class="sp-status sp-pend">Pending</span>
+    </div>
+    <div class="share-person">
+      <div class="sp-av" style="background:var(--blue)">DP</div>
+      <div><div class="sp-name">David Park</div><div class="sp-role">CEO</div></div>
+      <span class="sp-status sp-pend">Pending</span>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN NAV -->
+<div class="screen-nav">
+  <span class="nav-label">AI Features</span>
+  <button class="nav-btn active" onclick="showScreen(1,this)"><div class="ndot"></div>AI Review Experience</button>
+  <button class="nav-btn" onclick="showScreen(2,this)"><div class="ndot"></div>Approval Flow</button>
+  <button class="nav-btn" onclick="showScreen(3,this)"><div class="ndot"></div>AI-Powered Search</button>
+  <button class="nav-btn" onclick="showScreen(4,this)"><div class="ndot"></div>Sales Intelligence</button>
+  <button class="nav-btn" onclick="showScreen(5,this)"><div class="ndot"></div>Campaign Creative Studio</button>
+</div>
+
+<div class="main">
+
+<!-- ===== SCREEN 1: AI REVIEW ===== -->
+<div id="s1" class="screen active">
+  <div class="s1-sidebar">
+    <div class="s1-icon on" data-tip="AI Review">&#9881;</div>
+    <div class="s1-icon" data-tip="Comments">&#128172;</div>
+    <div class="s1-icon" data-tip="Bookmarks">&#9733;</div>
+    <div class="s1-icon" data-tip="Search">&#128269;</div>
+    <div class="s1-icon" data-tip="Pages">&#9783;</div>
+  </div>
+
+  <div class="pdf-area">
+    <div class="pdf-toolbar">
+      <span>&#9664;</span><span>&#9654;</span>
+      <div class="pdf-sep"></div>
+      <span>Page</span> <input value="1" /> <span>of 12</span>
+      <div class="pdf-sep"></div>
+      <input value="100%" style="width:46px;" /> <span>+</span><span>-</span>
+    </div>
+    <div class="pdf-page">
+      <div class="pdf-title">
+        <h1>ENTERPRISE SOFTWARE SERVICES AGREEMENT</h1>
+        <p>NexaCloud Solutions Inc. &nbsp;&middot;&nbsp; Meridian Technologies Ltd. &nbsp;&middot;&nbsp; Q2 2026</p>
+        <p style="font-size:10px;color:#999;margin-top:3px;">CONFIDENTIAL — Internal Review Only</p>
+      </div>
+      <div class="pdf-parties">
+        <div class="party"><h3>Service Provider</h3><p>NexaCloud Solutions Inc.</p><span>Delaware, USA &nbsp;&middot;&nbsp; legal@nexacloud.io</span></div>
+        <div class="party"><h3>Client</h3><p>Meridian Technologies Ltd.</p><span>Mumbai, India &nbsp;&middot;&nbsp; procurement@meridiantech.in</span></div>
+      </div>
+      <div class="psec">
+        <h2>§1 — Scope of Services</h2>
+        <p>NexaCloud Solutions Inc. agrees to provide enterprise cloud infrastructure including compute resources, managed database services, developer tooling, and 24×7 technical support, delivered per the SLA in Exhibit A.</p>
+      </div>
+      <div class="psec">
+        <h2>§4 — Data Residency &amp; Privacy</h2>
+        <p><span class="hw" id="hw1" onclick="showTT(event,'w')">All Client data shall be stored within EU data centers per GDPR Article 17 and the Data Protection Act 2018. NexaCloud reserves the right to replicate data across EU zones for redundancy, subject to written Client consent obtained no later than 30 days prior.<span class="hbadge bw">&#9888; NEEDS REVIEW</span></span></p>
+      </div>
+      <div class="psec">
+        <h2>§7 — Termination</h2>
+        <p>Either party may terminate for convenience with 90 days written notice. However, <span class="hr" id="hr1" onclick="showTT(event,'r')">NexaCloud shall have the unilateral right to suspend or terminate all services with a 7-day notice period if any payment is delayed more than 15 calendar days from the invoice due date.<span class="hbadge br">&#128680; HIGH RISK</span></span> All data export requests must be submitted within 30 days of termination.</p>
+      </div>
+      <div class="psec">
+        <h2>§9 — Limitation of Liability</h2>
+        <p>Neither party shall be liable for indirect or consequential damages. <span class="ha" id="ha1" onclick="showTT(event,'a')">NexaCloud's total aggregate liability shall not exceed fees paid by the Client in the twelve months immediately preceding the event giving rise to the claim.<span class="hbadge ba">&#128161; AI COMMENT</span></span> This applies regardless of the form of action.</p>
+      </div>
+      <div class="psec">
+        <h2>§11 — Intellectual Property</h2>
+        <p>All pre-existing IP remains with the originating party. Custom development conducted at the Client's request shall be work-for-hire, with full IP rights transferring to the Client upon final payment.</p>
+      </div>
+      <div class="psec">
+        <h2>§14 — Governing Law</h2>
+        <p>This Agreement shall be governed by Delaware law. Disputes shall be subject to the exclusive jurisdiction of Delaware courts.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div class="tooltip" id="tt">
+    <div class="tt-head"><span class="tt-badge" id="tt-badge"></span><span class="tt-title" id="tt-title"></span></div>
+    <p class="tt-body" id="tt-body"></p>
+    <div class="tt-suggest" id="tt-suggest"></div>
+    <div class="tt-btns">
+      <button class="btn-accept" onclick="hideTT()">&#10003; Accept Comment</button>
+      <button class="btn-dismiss" onclick="hideTT()">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- AI Panel -->
+  <div class="ai-panel">
+    <div class="aip-head"><span>&#129302;</span><h3>AI Review Panel</h3><span class="live-badge">LIVE</span></div>
+    <div class="role-sw">
+      <label>Reviewing as</label>
+      <div class="rtabs">
+        <button class="rtab active" onclick="setRole('legal',this)">Legal</button>
+        <button class="rtab" onclick="setRole('sales',this)">Sales</button>
+        <button class="rtab" onclick="setRole('finance',this)">Finance</button>
+        <button class="rtab" onclick="setRole('hr',this)">HR</button>
+      </div>
+    </div>
+    <div class="aip-body" id="aip-body">
+      <!-- LEGAL -->
+      <div class="rc active visible" id="rc-legal">
+        <div class="sum-card"><h4>&#129504; AI Summary — Legal</h4><p>12-page SaaS agreement. <strong style="color:#202124">3 critical clauses</strong> need attention before sign-off. Termination clause is non-standard and creates undue risk for Meridian.</p></div>
+        <span class="slabel">Critical Items (3)</span>
+        <div class="citems">
+          <div class="ci r" onclick="pulseAndShow('hr1','r',420,240)"><span class="ci-tag tr">HIGH RISK</span><h5>§7.3 Termination Clause</h5><p>7-day suspension on 15-day late payment. Industry norm is 30+ days.</p></div>
+          <div class="ci w" onclick="pulseAndShow('hw1','w',420,340)"><span class="ci-tag tw">NEEDS REVIEW</span><h5>§4.1 Data Residency</h5><p>30-day replication consent window may conflict with GDPR Article 17.</p></div>
+          <div class="ci i" onclick="pulseAndShow('ha1','a',420,440)"><span class="ci-tag ti">AI SUGGESTION</span><h5>§9.2 Liability Cap</h5><p>1x annual fee cap is below standard. Consider 2x with data breach carve-out.</p></div>
+        </div>
+      </div>
+      <!-- SALES -->
+      <div class="rc" id="rc-sales">
+        <div class="sum-card"><h4>&#128188; AI Summary — Sales</h4><p>Deal value: <strong style="color:#202124">&#8377;2.4 Cr/year</strong>, 3-year contract. §7.3 is the primary deal blocker — procurement will flag this. 2 items need resolution before sign-off.</p></div>
+        <span class="slabel">Your Action Items (2)</span>
+        <div class="citems">
+          <div class="ci r" onclick="pulseAndShow('hr1','r',420,240)"><span class="ci-tag tr">BLOCKER</span><h5>§7.3 Termination</h5><p>Client's legal team flagged this. Work with NexaCloud to extend grace period to 30 days.</p></div>
+          <div class="ci i"><span class="ci-tag ti">OPPORTUNITY</span><h5>GDPR Upsell</h5><p>Client has GDPR obligations. Suggest premium EU data residency add-on (&#8377;18L/year).</p></div>
+        </div>
+      </div>
+      <!-- FINANCE -->
+      <div class="rc" id="rc-finance">
+        <div class="sum-card"><h4>&#128202; AI Summary — Finance</h4><p>TCV: <strong style="color:#202124">&#8377;7.2 Cr over 3 years</strong>. Net-30 payment terms. §7.3 creates cash flow risk — 15-day default window is too tight for Meridian's AP cycle.</p></div>
+        <span class="slabel">Financial Risk Flags (2)</span>
+        <div class="citems">
+          <div class="ci r" onclick="pulseAndShow('hr1','r',420,240)"><span class="ci-tag tr">CASH FLOW RISK</span><h5>§7.3 Payment Default</h5><p>15-day grace period misaligns with AP cycle. Request extension to 30 days.</p></div>
+          <div class="ci w" onclick="pulseAndShow('ha1','a',420,340)"><span class="ci-tag tw">BUDGET NOTE</span><h5>§9.2 Liability Cap</h5><p>1x annual fee = &#8377;2.4 Cr max recovery. Ensure adequate insurance coverage.</p></div>
+        </div>
+      </div>
+      <!-- HR -->
+      <div class="rc" id="rc-hr">
+        <div class="sum-card"><h4>&#128101; AI Summary — HR</h4><p>Agreement impacts <strong style="color:#202124">~340 employees</strong> using NexaCloud tools. Verify HRMS and payroll data is excluded from §4 data residency scope.</p></div>
+        <span class="slabel">HR Action Items (1)</span>
+        <div class="citems">
+          <div class="ci w" onclick="pulseAndShow('hw1','w',420,300)"><span class="ci-tag tw">CONFIRM SCOPE</span><h5>Employee Data Exclusion</h5><p>Confirm HRMS and payroll data via NexaCloud is explicitly excluded from §4 data residency terms.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="aip-ask">
+      <input class="ask-input" id="ask-input" type="text" placeholder="Ask AI: Highlight data privacy clauses..." onkeydown="handleAsk(event)" />
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: APPROVAL FLOW ===== -->
+<div id="s2" class="screen">
+  <div class="appr-wrap">
+    <div class="appr-head">
+      <h2>AI-Generated Approval Flow</h2>
+      <span class="auto-badge">AUTO-ROUTED</span>
+      <div class="appr-meta">
+        <p>NexaCloud Enterprise Agreement Q2 2026</p>
+        <p>Final Approval Target: <strong>April 22, 2026</strong></p>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-labels"><span>Initiated: Apr 12, 2026</span><span>1 of 4 stages complete</span><span>Target: Apr 22, 2026</span></div>
+      <div class="prog-track"><div class="prog-fill" id="pf"></div></div>
+    </div>
+    <div class="chain">
+      <div class="step done">
+        <div class="step-node done">&#128105;&#8205;&#128188;<div class="step-badge sb-done">&#10003;</div></div>
+        <div class="step-info">
+          <div class="step-name">Sarah Chen</div>
+          <div class="step-role">Legal Manager</div>
+          <div class="step-eta eta-d">Completed Apr 14</div>
+          <button class="brief-btn" onclick="toggleBrief('b1',this)">View Approval Notes &#9662;</button>
+        </div>
+      </div>
+      <div class="step prog">
+        <div class="step-node prog">&#128104;&#8205;&#128188;<div class="step-badge sb-prog">&#8635;</div></div>
+        <div class="step-info">
+          <div class="step-name">Raj Patel</div>
+          <div class="step-role">Sales Director</div>
+          <div class="step-eta eta-p">Due Apr 16, 2026</div>
+          <button class="brief-btn" onclick="toggleBrief('b2',this)">View Brief &#9662;</button>
+          <button class="remind-btn" onclick="sendReminder()">&#128276; Send Reminder</button>
+        </div>
+      </div>
+      <div class="step pend">
+        <div class="step-node pend">&#128105;&#8205;&#128200;<div class="step-badge sb-pend">-</div></div>
+        <div class="step-info">
+          <div class="step-name">Maya Singh</div>
+          <div class="step-role">Chief Financial Officer</div>
+          <div class="step-eta eta-w">ETA: Apr 18, 2026</div>
+          <button class="brief-btn" onclick="toggleBrief('b3',this)">View Brief &#9662;</button>
+        </div>
+      </div>
+      <div class="step pend">
+        <div class="step-node pend">&#128104;&#8205;&#128188;<div class="step-badge sb-pend">-</div></div>
+        <div class="step-info">
+          <div class="step-name">David Park</div>
+          <div class="step-role">Chief Executive Officer</div>
+          <div class="step-eta eta-w">ETA: Apr 22, 2026</div>
+          <button class="brief-btn" onclick="toggleBrief('b4',this)">View Brief &#9662;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="brief-panel" id="b1">
+      <h4>&#129302; Approval Notes — Sarah Chen (Legal Manager)</h4>
+      <p>Reviewed the 12-page NexaCloud Enterprise Agreement. Key finding: §7.3 Termination Clause has a non-standard 7-day suspension window. Added 2 comments, flagged 3 sections. <strong>Condition of approval:</strong> negotiate grace period to 30 days before forwarding to Sales Director.</p>
+      <div class="brief-btns"><button class="btn-accept">&#10003; Approved with Conditions</button></div>
+    </div>
+    <div class="brief-panel" id="b2">
+      <h4>&#129302; AI Brief — Raj Patel (Sales Director)</h4>
+      <p>This is the NexaCloud Enterprise Agreement for the &#8377;2.4 Cr/year deal with Meridian Technologies. <strong>Key change from last version:</strong> Legal has flagged §7.3 and §4.1. Your action: confirm deal terms are commercially acceptable and approve for CFO review. Sarah's §7.3 comment must be acknowledged before you can proceed.</p>
+      <div class="brief-btns"><button class="btn-accept">Approve &amp; Forward</button><button class="btn-dismiss">Request Changes</button></div>
+    </div>
+    <div class="brief-panel" id="b3">
+      <h4>&#129302; AI Brief — Maya Singh (CFO)</h4>
+      <p>Awaiting Legal and Sales approval. Your review scope: payment terms (§6), liability cap (§9.2), and TCV of &#8377;7.2 Cr over 3 years. AI pre-analysis: cash flow risk in §7.3 aligns with the Q2 AP cycle concern flagged in Meridian's risk register.</p>
+      <div class="brief-btns"><button class="btn-dismiss" style="opacity:.5;cursor:default;">Waiting for prior approvals</button></div>
+    </div>
+    <div class="brief-panel" id="b4">
+      <h4>&#129302; AI Brief — David Park (CEO)</h4>
+      <p>Final sign-off on the NexaCloud 3-year enterprise agreement. All commercial, legal, and financial concerns will have been resolved before this reaches you. An AI-generated exec summary will be auto-attached. Expected read time: under 5 minutes.</p>
+      <div class="brief-btns"><button class="btn-dismiss" style="opacity:.5;cursor:default;">Waiting for prior approvals</button></div>
+    </div>
+
+    <div class="appr-bottom">
+      <div class="apanel">
+        <div class="apanel-head"><span>&#128680;</span><h3>Risk Detection — 3 Flagged Sections</h3></div>
+        <p class="apanel-sub">Prepared for: <strong style="color:var(--orange)">Raj Patel's Review</strong></p>
+        <div class="ri"><div class="rdot" style="background:var(--risk)"></div><p><strong>§7.3 Termination</strong> — 7-day service suspension on 15-day late payment. Industry standard is 30+ days. Significant operational disruption risk.</p></div>
+        <div class="ri"><div class="rdot" style="background:var(--orange)"></div><p><strong>§4.1 Data Residency</strong> — 30-day consent window for replication may conflict with GDPR Article 17 right-to-erasure obligations.</p></div>
+        <div class="ri"><div class="rdot" style="background:var(--blue)"></div><p><strong>§9.2 Liability Cap</strong> — Capped at 1x annual fees (&#8377;2.4 Cr). Below standard for enterprise SaaS agreements of this size.</p></div>
+      </div>
+      <div class="apanel">
+        <div class="apanel-head"><span>&#128203;</span><h3>AI Change Summary</h3></div>
+        <p class="apanel-sub">Prepared for: <strong style="color:var(--orange)">Raj Patel's Review</strong></p>
+        <div class="ri"><div class="rdot" style="background:var(--teal)"></div><p><strong>v2→v3 (Apr 14):</strong> Sarah Chen updated §4.1 to include explicit GDPR Article 17 reference and 30-day replication consent window.</p></div>
+        <div class="ri"><div class="rdot" style="background:var(--teal)"></div><p><strong>v1→v2 (Apr 12):</strong> Procurement revised pricing in Exhibit B from &#8377;2.1 Cr to &#8377;2.4 Cr based on final headcount of 340 users.</p></div>
+        <div class="ri"><div class="rdot" style="background:var(--orange)"></div><p><strong>Open:</strong> §7.3 grace period pending NexaCloud response. Raj Patel to follow up by Apr 16.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: AI SEARCH ===== -->
+<div id="s3" class="screen">
+  <div style="display:flex;flex-direction:column;height:100%;">
+    <div class="srch-head">
+      <h2>&#128269; AI-Powered Cross-Document Search</h2>
+      <p>Search your entire document portfolio with natural language. AI synthesizes knowledge across all your PDFs.</p>
+      <div class="srch-bar">
+        <div class="srch-wrap"><span class="srch-ico">&#128269;</span><input id="si" value="Show me proposals with unresolved high-risk blockers" /></div>
+        <button class="srch-btn" id="srch-btn" onclick="runSearch()">Ask AI</button>
+      </div>
+      <div class="chips">
+        <div class="chip" onclick="setQ('What data privacy clauses were added in our last 3 proposals?')">&#128221; Data privacy clauses — last 3 proposals</div>
+        <div class="chip" onclick="setQ('Documents where I have not completed my review')">&#8987; My pending reviews</div>
+        <div class="chip" onclick="setQ('Contracts expiring in the next 60 days')">&#128197; Expiring contracts</div>
+        <div class="chip" onclick="setQ('All agreements with liability cap below 2x annual fees')">&#9878; Low liability cap agreements</div>
+      </div>
+    </div>
+    <div class="srch-body">
+      <div class="srch-loading" id="srch-loading">
+        <p class="loading-text">&#129302; Searching 47 documents...</p>
+        <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+      </div>
+      <div class="srch-results" id="srch-results">
+        <div class="res-meta"><span class="res-count">3 documents found</span><span>across 47 files in your workspace &middot; 1.2s</span></div>
+        <div class="doc-card">
+          <div class="dc-head"><div class="dc-ico">&#128196;</div><div class="dc-info"><div class="dc-name">NexaCloud_Enterprise_Agreement_Q2_2026.pdf</div><div class="dc-meta">Modified Apr 14, 2026 &middot; 12 pages &middot; Approval: In Progress</div></div><span class="dc-rbadge badge-risk">2 HIGH RISK</span></div>
+          <div class="dc-excerpt"><strong>Unresolved: §7.3 — 7-day termination right on 15-day late payment</strong> flagged by Legal. Pending vendor response. Sarah Chen: "Must be resolved before CFO sign-off."</div>
+          <div class="dc-actions">
+            <button class="btn-doc-primary" onclick="openInReview()">&#129302; Open in AI Review</button>
+            <button class="btn-doc">View Comments</button>
+          </div>
+        </div>
+        <div class="doc-card">
+          <div class="dc-head"><div class="dc-ico">&#128196;</div><div class="dc-info"><div class="dc-name">Proposal_TechCorp_Enterprise_Q1_2026.pdf</div><div class="dc-meta">Modified Mar 28, 2026 &middot; 8 pages &middot; Approval: Stalled</div></div><span class="dc-rbadge badge-review">NEEDS REVIEW</span></div>
+          <div class="dc-excerpt"><strong>Unresolved: §3.2 — Data residency conflicts with Singapore PDPA requirements</strong> — commented Apr 2. No NexaCloud legal response in 13 days.</div>
+          <div class="dc-actions"><button class="btn-doc">Open Document</button><button class="btn-doc">Send Nudge</button></div>
+        </div>
+        <div class="doc-card">
+          <div class="dc-head"><div class="dc-ico">&#128196;</div><div class="dc-info"><div class="dc-name">SOW_Meridian_CloudServices_v2.pdf</div><div class="dc-meta">Modified Apr 8, 2026 &middot; 6 pages &middot; Approval: Pending CFO</div></div><span class="dc-rbadge badge-ok">&#10003; COMPLIANT</span></div>
+          <div class="dc-excerpt"><strong class="ok">All standard clauses resolved.</strong> IP ownership confirmed as full client ownership. Data residency compliant with DPDP Act 2023. Ready for CFO signature.</div>
+          <div class="dc-actions"><button class="btn-doc">Open Document</button><button class="btn-doc">View Comments</button></div>
+        </div>
+      </div>
+      <div class="synth-panel">
+        <h3>&#129504; AI Knowledge Synthesis</h3>
+        <p>Summarized from 3 matching documents</p>
+        <div class="ins-card"><h4>&#128202; Pattern Detected</h4><p>All 3 proposals have unresolved blockers around <strong style="color:#202124">vendor-friendly termination or IP clauses</strong>. This is a recurring negotiation pattern with NexaCloud across deals.</p></div>
+        <div class="synth-ans">
+          <p><strong>AI Answer:</strong> You have <strong>3 proposals</strong> with unresolved high-risk blockers. Most urgent: <strong>NexaCloud Q2 2026 Agreement</strong> (due Apr 16). A pattern of vendor-side termination aggression is visible across all 3 — recommend creating a standard clause library response for §7-type clauses.</p>
+          <div class="synth-sources"><p>Sources used:</p>
+            <span class="src-tag" title="Jump to document">NexaCloud_Q2_2026.pdf</span>
+            <span class="src-tag" title="Jump to document">TechCorp_Q1_2026.pdf</span>
+            <span class="src-tag" title="Jump to document">SOW_Meridian_v2.pdf</span>
+          </div>
+        </div>
+        <div class="ins-card"><h4>&#9889; Suggested Action</h4><p>Create a <strong style="color:#202124">Clause Response Template</strong> for §7-type aggressive termination clauses and add to Meridian's standard negotiation playbook. AI can draft this now.</p></div>
+        <button class="srch-btn" style="width:100%;margin-top:6px;font-size:12px;">&#10024; Draft Clause Template</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: SALES INTELLIGENCE ===== -->
+<div id="s4" class="screen">
+  <div class="sales-head">
+    <div><h2>Sales Intelligence Suite</h2><p>AI-powered proposal creation, engagement tracking, and deal preparation</p></div>
+    <div class="sales-ctx"><p style="font-size:10px;color:var(--t3);">Active Deal</p><p style="font-size:13px;font-weight:600;color:var(--t1);">NexaCloud &#8594; TechCorp Global</p><p style="font-size:11px;color:var(--t2);">Owner: Raj Patel &middot; &#8377;2.4 Cr/yr</p></div>
+  </div>
+  <div class="stabs">
+    <button class="stab active" onclick="showSTab('c',this)">&#128196; Create &amp; Personalize</button>
+    <button class="stab" onclick="showSTab('t',this)">&#128065; Track Engagement</button>
+    <button class="stab" onclick="showSTab('p',this)">&#127919; Prepare for Follow-up</button>
+  </div>
+  <div class="sbody">
+
+    <!-- CREATE -->
+    <div class="spane active" id="pc">
+      <div class="cl">
+        <h3>Original Document Text</h3>
+        <p>Section 3 of your proposal — dense and text-heavy</p>
+        <div class="txt-block">
+          <strong style="color:#202124;font-size:12px;">3. Platform Capabilities &amp; ROI Summary</strong><br><br>
+          NexaCloud's enterprise cloud infrastructure delivers compute scalability of up to 10,000 concurrent workloads with guaranteed 99.95% uptime SLA. Managed database services support PostgreSQL, MySQL, MongoDB, and NoSQL with automated failover. Clients report an average 40% reduction in infrastructure overhead and 3.2x improvement in deployment velocity within 90 days. The platform integrates natively with 200+ third-party tools including Salesforce, Jira, GitHub, and Slack. Annual TCO savings for 300–500 seat enterprises average &#8377;1.8 Cr against on-premise alternatives, with full ROI typically realized within 14 months.
+        </div>
+        <div class="pre-hint">
+          <div class="pre-hint-dot"></div>
+          <span>Based on TechCorp's FinTech profile, AI will personalize 3 sections: emphasize RBI/SEBI compliance, reorder pricing to lead with TCO, and remove competitor references.</span>
+        </div>
+        <button class="conv-btn" id="conv-btn" onclick="doConvert()">&#10024; Convert to Visual <span class="ffbadge">Powered by Adobe Firefly</span></button>
+        <div class="pers-card" style="margin-top:16px;">
+          <h4>&#127919; Personalization Applied — TechCorp Global</h4>
+          <p>Based on TechCorp's industry (FinTech, 2,400 employees) and proposal history: AI has emphasized <strong style="color:#202124">RBI/SEBI compliance features</strong> over general cloud capabilities. Pricing section reordered to lead with TCO savings. Competitive references to their current vendor removed.</p>
+        </div>
+      </div>
+      <div class="cr">
+        <h3>Visual Output</h3>
+        <p>AI-generated visual from your text block</p>
+        <div class="vis-placeholder" id="vp">Click "Convert to Visual" to generate an AI-powered visual from your text</div>
+        <div class="vis-output" id="vo">
+          <div class="vis-card">
+            <div class="vc-head"><h4>NexaCloud Platform — ROI at a Glance</h4><span>Generated by Adobe Firefly AI</span></div>
+            <div class="vc-body">
+              <div class="stats-grid">
+                <div class="stat"><span class="stat-n">99.95%</span><span class="stat-l">Uptime SLA</span></div>
+                <div class="stat"><span class="stat-n">40%</span><span class="stat-l">Ops Overhead Saved</span></div>
+                <div class="stat"><span class="stat-n">3.2x</span><span class="stat-l">Deploy Velocity</span></div>
+                <div class="stat"><span class="stat-n">&#8377;1.8 Cr</span><span class="stat-l">Annual TCO Savings</span></div>
+                <div class="stat"><span class="stat-n">14 mo</span><span class="stat-l">Full ROI</span></div>
+                <div class="stat"><span class="stat-n">200+</span><span class="stat-l">Integrations</span></div>
+              </div>
+              <div class="feat-list">
+                <div class="feat"><div class="fdot"></div>PostgreSQL, MySQL, MongoDB &amp; NoSQL managed services</div>
+                <div class="feat"><div class="fdot"></div>Automated failover &amp; disaster recovery</div>
+                <div class="feat"><div class="fdot"></div>Native Salesforce, Jira, GitHub, Slack integrations</div>
+                <div class="feat"><div class="fdot"></div>RBI &amp; SEBI compliant data residency — Mumbai DC</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn-accept" style="width:100%;">&#11015; Insert into Proposal</button>
+          <button class="btn-dismiss" style="width:100%;">&#8635; Regenerate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACK -->
+    <div class="spane" id="pt">
+      <div class="tl">
+        <h3 style="margin-bottom:14px;">Proposal Engagement Heatmap</h3>
+        <div class="sent-info">
+          <div class="sent-av">RV</div>
+          <div><p style="font-size:12px;font-weight:600;color:var(--t1);">Sent to: Raj Verma, VP Procurement — TechCorp Global</p><p style="font-size:11px;color:var(--t2);">Sent Apr 13, 2026 &middot; Opened 3 times &middot; Last opened Apr 14, 11:42 AM</p></div>
+          <div style="margin-left:auto;"><p style="font-size:11px;color:var(--teal);font-weight:600;">Total: 14m 22s</p></div>
+        </div>
+        <div class="hmap">
+          <div class="hmap-hd"><span>Document Section</span><span>Time Spent — click row to expand</span></div>
+          <div class="hrow" onclick="toggleHRow('hd1',this)"><span class="sec-n">Executive Summary</span><div class="hbar-t"><div class="hbar" style="width:62%;background:linear-gradient(90deg,#E37400,#FFB347);">WARM</div></div><span class="htime">4m 32s</span></div>
+          <div class="hrow-detail" id="hd1">Prospect spent <strong>4 min 32 sec</strong> here — above average. They read it carefully. Reinforce your headline value prop when opening the follow-up call.</div>
+          <div class="hrow" onclick="toggleHRow('hd2',this)"><span class="sec-n">Pricing &amp; Packages</span><div class="hbar-t"><div class="hbar" style="width:90%;background:linear-gradient(90deg,#D93025,#FF6B81);">&#128293; HOT</div></div><span class="htime">6m 15s</span></div>
+          <div class="hrow-detail" id="hd2">Prospect spent <strong>6 min 15 sec</strong> on pricing — the longest of any section. Almost certainly comparing against competitors. <strong>Open your next call with the TCO comparison for FinTech companies their size.</strong></div>
+          <div class="hrow" onclick="toggleHRow('hd3',this)"><span class="sec-n">Platform Capabilities</span><div class="hbar-t"><div class="hbar" style="width:42%;background:linear-gradient(90deg,#E37400,#FFB347);">WARM</div></div><span class="htime">2m 10s</span></div>
+          <div class="hrow-detail" id="hd3">Prospect spent <strong>2 min 10 sec</strong> on capabilities — moderate. They skimmed rather than read deeply. Keep capabilities brief in your call deck and focus on the 2-3 features most relevant to FinTech.</div>
+          <div class="hrow" onclick="toggleHRow('hd4',this)"><span class="sec-n">Case Studies</span><div class="hbar-t"><div class="hbar" style="width:11%;background:linear-gradient(90deg,#1A73E8,#6AA8E8);">COLD</div></div><span class="htime">0m 32s</span></div>
+          <div class="hrow-detail" id="hd4">Only <strong>32 seconds</strong> on case studies. Skip this slide in your call deck — they either know your track record or don't find it relevant.</div>
+          <div class="hrow" onclick="toggleHRow('hd5',this)"><span class="sec-n">Implementation Plan</span><div class="hbar-t"><div class="hbar" style="width:28%;background:linear-gradient(90deg,#1A73E8,#6AA8E8);">COOL</div></div><span class="htime">1m 13s</span></div>
+          <div class="hrow-detail" id="hd5">Prospect spent <strong>1 min 13 sec</strong> on implementation — light engagement. They may have migration concerns. Prepare a short migration FAQ before the call.</div>
+          <div class="hrow" onclick="toggleHRow('hd6',this)"><span class="sec-n">Contract &amp; Legal Terms</span><div class="hbar-t"><div class="hbar" style="width:0%;"></div></div><span class="htime" style="color:var(--t3);">Not opened</span></div>
+          <div class="hrow-detail" id="hd6"><strong>Zero engagement</strong> on contract terms. Do not push legal in the call — ask about their internal legal process and timeline instead.</div>
+        </div>
+      </div>
+      <div class="tr-right">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:13px;color:var(--t1);">AI Insights</h3>
+        <div class="ai-ins"><h4>&#128176; Price Sensitivity Detected</h4><p>Prospect spent <strong style="color:#202124">6+ minutes on pricing</strong> — the longest of any section. Almost certainly comparing against competitors. Lead with ROI calculator in your follow-up call.</p></div>
+        <div class="ai-ins"><h4>&#128218; Case Studies Skipped</h4><p>Only 32 seconds on case studies. Skip this slide in your call deck — they either know your track record or don't find it relevant.</p></div>
+        <div class="ai-ins"><h4>&#128203; Legal Terms Untouched</h4><p>Zero engagement on contract terms. Procurement may be waiting for internal legal. <strong style="color:#202124">Don't push legal terms</strong> — ask about their internal process instead.</p></div>
+        <div class="ai-ins red"><h4>&#9889; Recommended Next Step</h4><p>Call Raj Verma by Apr 17. Open with: <strong style="color:#202124">"I noticed you spent time on pricing — let me walk you through the TCO comparison for FinTech companies your size."</strong></p></div>
+      </div>
+    </div>
+
+    <!-- PREPARE -->
+    <div class="spane" id="pp">
+      <div class="prep-head"><h3>&#127919; Objection Anticipator — Pre-Call Prep</h3><p>Based on TechCorp's engagement pattern and FinTech profile, AI predicts 3 likely objections for your Apr 17 call with Raj Verma.</p></div>
+      <div class="obj-card">
+        <div class="obj-h"><div class="obj-num">1</div><div class="obj-text">"The pricing is higher than our current vendor. Can you do better?"</div></div>
+        <div class="obj-trigger">Triggered by: <span>6m 15s on pricing &middot; Case studies ignored &middot; No engagement on legal</span></div>
+        <div class="ai-resp">
+          <div class="ai-resp-lbl">&#129302; AI-Suggested Response</div>
+          <p id="resp1">Lead with the TCO calculator on slide 7 — FinTech enterprises Meridian's size save &#8377;1.8 Cr/year vs. on-premise. That's 14-month full ROI. If they push, offer a phased rollout starting with 2 teams — reduces Year 1 cost by 35% while locking the 3-year rate.</p>
+        </div>
+        <button class="use-btn" onclick="copyResponse(this,'resp1')">&#128203; Use This Response</button>
+      </div>
+      <div class="obj-card">
+        <div class="obj-h"><div class="obj-num">2</div><div class="obj-text">"We have RBI compliance requirements. How does your data residency work?"</div></div>
+        <div class="obj-trigger">Triggered by: <span>TechCorp is FinTech &middot; RBI data localization mandate applies to all payment data</span></div>
+        <div class="ai-resp">
+          <div class="ai-resp-lbl">&#129302; AI-Suggested Response</div>
+          <p id="resp2">Reference §4.1 in the updated agreement — NexaCloud's Mumbai data center is RBI-compliant and holds CERT-In empanelment. Payment data never leaves India. Offer to loop in your compliance team for a 30-minute call. Compliance pack covers SEBI, RBI, and DPDP Act 2023.</p>
+        </div>
+        <button class="use-btn" onclick="copyResponse(this,'resp2')">&#128203; Use This Response</button>
+      </div>
+      <div class="obj-card">
+        <div class="obj-h"><div class="obj-num">3</div><div class="obj-text">"We need more time — our legal team hasn't reviewed the contract yet."</div></div>
+        <div class="obj-trigger">Triggered by: <span>Contract section at 0% engagement &middot; 3 opens but legal page never touched</span></div>
+        <div class="ai-resp">
+          <div class="ai-resp-lbl">&#129302; AI-Suggested Response</div>
+          <p id="resp3">Acknowledge and don't push. Ask: "What's your legal team's typical turnaround on agreements like this?" Then offer a redline-friendly version plus a 1-page plain-English summary. Get a specific date commitment before ending the call.</p>
+        </div>
+        <button class="use-btn" onclick="copyResponse(this,'resp3')">&#128203; Use This Response</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ===== SCREEN 5: CAMPAIGN CREATIVE STUDIO ===== -->
+<div id="s5" class="screen">
+  <div class="camp-head">
+    <div>
+      <h2>Campaign Creative Studio</h2>
+      <p>Extract campaign briefs, generate creatives, and forecast performance — all within Acrobat</p>
+    </div>
+    <div class="camp-ctx">
+      <p style="font-size:10px;color:var(--t3);">Document</p>
+      <p style="font-size:12px;font-weight:600;color:var(--t1);">Meridian_Q3_Campaign_Strategy.pdf</p>
+      <p style="font-size:11px;color:var(--t2);">Post-Deal Launch · 18 slides</p>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;margin-left:14px;">
+      <span class="firefly-badge">&#128293; Adobe Firefly</span>
+      <span class="semrush-badge">&#128200; SEMrush Intel</span>
+    </div>
+  </div>
+  <div class="ctabs">
+    <button class="ctab active" onclick="showCTab('1',this)">&#128196; Brief Extraction</button>
+    <button class="ctab" onclick="showCTab('2',this)" id="ctab2">&#128293; Generate Creatives</button>
+    <button class="ctab" onclick="showCTab('3',this)" id="ctab3">&#128202; Performance Forecast</button>
+  </div>
+  <div class="cbody">
+
+    <!-- TAB 1: BRIEF EXTRACTION -->
+    <div class="cpane active" id="cb1">
+      <div class="brief-left">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:3px;color:var(--t1);">Strategy Deck</h3>
+        <p style="font-size:11px;color:var(--t3);margin-bottom:14px;">NexaCloud post-deal campaign brief, uploaded by marketing team</p>
+        <div class="deck-preview">
+          <div class="deck-thumb">
+            <div class="deck-slide-count">18 slides</div>
+            <h3>NexaCloud x Meridian<br>Q3 Campaign Strategy</h3>
+            <p>Marketing Team · April 2026</p>
+          </div>
+          <div class="deck-meta">
+            <div style="font-size:17px;">&#128196;</div>
+            <div>
+              <p>Meridian_Q3_Campaign_Strategy.pdf</p>
+              <span>Uploaded Apr 15, 2026 · 3.4 MB</span>
+            </div>
+          </div>
+          <div class="deck-slides">
+            <div class="slide-thumb active-s">&#128269;<br>Brief</div>
+            <div class="slide-thumb">Audience</div>
+            <div class="slide-thumb">Message</div>
+            <div class="slide-thumb">Channels</div>
+            <div class="slide-thumb">KPIs</div>
+            <div class="slide-thumb">+13</div>
+          </div>
+        </div>
+        <div class="upload-hint" onclick="startExtraction()">
+          &#129302;&nbsp; <strong>Click to extract campaign brief with AI</strong> — Acrobat will scan all 18 slides and identify key parameters automatically
+        </div>
+      </div>
+      <div class="brief-right">
+        <div class="extract-panel">
+          <h4>&#129302; AI Brief Extractor &nbsp;<span id="extract-status" style="font-size:10px;font-weight:400;color:var(--t3);">Ready</span></h4>
+          <div class="extract-steps">
+            <div class="ext-step" id="es1">
+              <div class="ext-icon">1</div>
+              <span>Scanning document structure...</span>
+            </div>
+            <div class="ext-step" id="es2">
+              <div class="ext-icon">2</div>
+              <span>Identifying campaign parameters...</span>
+            </div>
+            <div class="ext-step" id="es3">
+              <div class="ext-icon">3</div>
+              <span>Cross-referencing SEMrush data...</span>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="brief-field" id="bf1"><div class="bf-label">Campaign Name</div><div class="bf-value">NexaCloud Cloud-First Momentum</div></div>
+            <div class="brief-field" id="bf2"><div class="bf-label">Target Audience</div><div class="bf-value">CTO, VP Engineering — FinTech, 500–2500 employees</div></div>
+            <div class="brief-field" id="bf3"><div class="bf-label">Key Message</div><div class="bf-value highlight">40% infra cost reduction, RBI-compliant by default</div></div>
+            <div class="brief-field" id="bf4"><div class="bf-label">Tone of Voice</div><div class="bf-value">Confident, data-driven, credibility-first</div></div>
+            <div class="brief-field" id="bf5"><div class="bf-label">Target Platforms</div><div class="bf-value highlight">LinkedIn, Instagram, YouTube, Google Display</div></div>
+            <div class="brief-field" id="bf6"><div class="bf-label">Campaign Period</div><div class="bf-value">May 1 – June 30, 2026 (8 weeks)</div></div>
+            <div class="brief-field" id="bf7"><div class="bf-label">Primary Goal</div><div class="bf-value highlight">50 qualified pipeline leads · &#8377;12 Cr attributed ARR</div></div>
+          </div>
+          <button class="generate-cta" id="gen-cta" onclick="goToGenerate()">
+            &#128293; Generate Creatives for All Platforms
+            <span style="font-size:9px;background:rgba(255,255,255,.25);padding:2px 7px;border-radius:3px;">Firefly + SEMrush</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GENERATE CREATIVES -->
+    <div class="cpane" id="cb2">
+      <div class="gen-toolbar">
+        <div>
+          <h3>Platform Creatives</h3>
+          <p>AI-generated ad creatives using your brief + SEMrush competitive intelligence</p>
+        </div>
+        <button class="gen-all-btn" id="gen-all-btn" onclick="generateAll()">
+          &#128293; Generate All Platforms
+          <span style="font-size:9px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:3px;">Firefly</span>
+        </button>
+      </div>
+      <div class="platform-grid">
+
+        <!-- Instagram -->
+        <div class="plat-card">
+          <div class="plat-head ph-instagram">
+            <h4>&#128247; Instagram Story</h4>
+            <span class="plat-format">9:16 · 1080×1920</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>FinTech CTOs engage 2.4x more with ROI-led visuals on Instagram. Use bold stats, minimal text.</p>
+          </div>
+          <button class="plat-gen-btn" id="ig-gen-btn" onclick="genCreative('ig')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="ig-out">
+            <div class="ig-mock">
+              <div class="ig-badge">&#128293; Firefly</div>
+              <div class="ig-stat">40%</div>
+              <div class="ig-label">Infrastructure Cost Saved</div>
+              <div class="ig-sub">NexaCloud Enterprise · RBI Compliant</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LinkedIn -->
+        <div class="plat-card">
+          <div class="plat-head ph-linkedin">
+            <h4>&#128188; LinkedIn Post</h4>
+            <span class="plat-format">Carousel · 1200×628</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>LinkedIn FinTech content with peer-benchmarking data gets 3.1x more exec engagement than product demos.</p>
+          </div>
+          <button class="plat-gen-btn" id="li-gen-btn" onclick="genCreative('li')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="li-out">
+            <div class="li-mock">
+              <div class="li-mock-head">
+                <div class="li-av">NC</div>
+                <div>
+                  <p style="font-size:11px;font-weight:600;color:#1A1A1A;">NexaCloud Solutions</p>
+                  <p style="font-size:9px;color:#5F6368;">Sponsored · Cloud Infrastructure</p>
+                </div>
+              </div>
+              <p class="li-text">500+ FinTech companies cut cloud costs by 40% in 90 days. RBI-compliant by default. See how Meridian Technologies did it.</p>
+              <div class="li-stats-row">
+                <span class="li-stat-pill">40% Cost Down</span>
+                <span class="li-stat-pill">3.2x Deploy Speed</span>
+                <span class="li-stat-pill">RBI Ready</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- YouTube -->
+        <div class="plat-card">
+          <div class="plat-head ph-youtube">
+            <h4>&#127909; YouTube Pre-roll</h4>
+            <span class="plat-format">16:9 · 1920×1080 · :30</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>Skip rates drop 60% when the value prop appears in the first 5 seconds. Lead with the cost stat immediately.</p>
+          </div>
+          <button class="plat-gen-btn" id="yt-gen-btn" onclick="genCreative('yt')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="yt-out">
+            <div class="yt-mock">
+              <div class="yt-play">&#9654;</div>
+              <div class="yt-title">Cut your cloud costs by 40%<br>in 90 days.</div>
+              <div class="yt-sub">NexaCloud Enterprise · RBI Compliant · Mumbai DC</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Display -->
+        <div class="plat-card">
+          <div class="plat-head ph-google">
+            <h4>&#127760; Google Display</h4>
+            <span class="plat-format">Leaderboard · 728×90</span>
+          </div>
+          <div class="semrush-chip">
+            <span>SEMrush</span>
+            <p>AWS India and Azure India are bidding heavily on "RBI cloud compliance" — undercut with a direct CTA.</p>
+          </div>
+          <button class="plat-gen-btn" id="gd-gen-btn" onclick="genCreative('gd')">&#128293; Generate with Firefly</button>
+          <div class="creative-output" id="gd-out">
+            <div class="gd-mock">
+              <div class="gd-logo">NC</div>
+              <div class="gd-text">
+                <p>NexaCloud — RBI-Compliant Cloud, 40% Cheaper</p>
+                <span>Enterprise cloud for FinTech · Mumbai DC</span>
+              </div>
+              <button class="gd-cta-btn">See Pricing</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 3: PERFORMANCE FORECAST -->
+    <div class="cpane" id="cb3">
+      <div class="forecast-left">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:3px;color:var(--t1);">Predicted Performance</h3>
+        <p style="font-size:11px;color:var(--t3);margin-bottom:14px;">SEMrush competitive intelligence · Based on 90-day FinTech B2B campaign benchmarks</p>
+        <div class="forecast-kpi">
+          <div class="fkpi"><div class="fkpi-n">47</div><div class="fkpi-l">Est. Leads</div></div>
+          <div class="fkpi"><div class="fkpi-n">&#8377;11.4 Cr</div><div class="fkpi-l">Pipeline ARR</div></div>
+          <div class="fkpi"><div class="fkpi-n">2.8%</div><div class="fkpi-l">Blended CTR</div></div>
+        </div>
+        <div class="metric-selector">
+          <button class="msb active" onclick="setMetric('ctr',this)">CTR</button>
+          <button class="msb" onclick="setMetric('engagement',this)">Engagement Rate</button>
+          <button class="msb" onclick="setMetric('reach',this)">Estimated Reach</button>
+        </div>
+        <div class="chart-container">
+          <h4 id="chart-title">Predicted CTR vs. Category Average (FinTech B2B)</h4>
+          <div class="chart-row">
+            <div class="chart-label"><span>LinkedIn Carousel</span><strong id="v-li">3.8%</strong></div>
+            <div class="chart-track">
+              <div class="chart-bar" id="cb-li" style="background:linear-gradient(90deg,#0077B5,#00A0DC);">3.8%</div>
+              <div class="chart-avg-line" id="avg-line" style="left:55%;"><span class="chart-avg-label">Avg 2.1%</span></div>
+            </div>
+          </div>
+          <div class="chart-row" style="margin-top:12px;">
+            <div class="chart-label"><span>Instagram Story</span><strong id="v-ig">3.2%</strong></div>
+            <div class="chart-track"><div class="chart-bar" id="cb-ig" style="background:linear-gradient(90deg,#833AB4,#F77737);">3.2%</div></div>
+          </div>
+          <div class="chart-row" style="margin-top:12px;">
+            <div class="chart-label"><span>Google Display</span><strong id="v-gd">2.4%</strong></div>
+            <div class="chart-track"><div class="chart-bar" id="cb-gd" style="background:linear-gradient(90deg,#4285F4,#34A853);">2.4%</div></div>
+          </div>
+          <div class="chart-row" style="margin-top:12px;">
+            <div class="chart-label"><span>YouTube Pre-roll</span><strong id="v-yt">1.9%</strong></div>
+            <div class="chart-track"><div class="chart-bar" id="cb-yt" style="background:linear-gradient(90deg,#FF0000,#CC0000);">1.9%</div></div>
+          </div>
+          <div class="avg-note"><div class="avg-dot"></div>Category average: 2.1% CTR for FinTech B2B (SEMrush benchmark)</div>
+        </div>
+      </div>
+      <div class="forecast-right">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:13px;color:var(--t1);">SEMrush Intelligence</h3>
+        <div class="intel-card">
+          <h4>&#128200; Competitive Intelligence</h4>
+          <p>AWS India and Azure India are running FinTech compliance campaigns this quarter. NexaCloud has a 2-week window to capture "RBI cloud" search intent before competitor budgets peak.</p>
+          <ul>
+            <li>AWS India — &#8377;3.2 Cr/month display budget</li>
+            <li>Azure India — LinkedIn spend up 40% in April</li>
+            <li>NexaCloud opportunity: underpriced on "FinTech cloud India"</li>
+          </ul>
+        </div>
+        <div class="sched-card">
+          <h4>&#128197; Optimal Posting Schedule</h4>
+          <div class="sched-row">
+            <span class="sched-plat">LinkedIn</span>
+            <span class="sched-time">Tue, Thu · 9–11 AM</span>
+            <span class="sched-badge sb-peak">Peak</span>
+          </div>
+          <div class="sched-row">
+            <span class="sched-plat">Instagram</span>
+            <span class="sched-time">Wed, Fri · 6–8 PM</span>
+            <span class="sched-badge sb-peak">Peak</span>
+          </div>
+          <div class="sched-row">
+            <span class="sched-plat">YouTube</span>
+            <span class="sched-time">Mon, Wed · 7–9 PM</span>
+            <span class="sched-badge sb-high">High</span>
+          </div>
+          <div class="sched-row">
+            <span class="sched-plat">Google</span>
+            <span class="sched-time">Weekdays · 10 AM–1 PM</span>
+            <span class="sched-badge sb-high">High</span>
+          </div>
+        </div>
+        <div class="insight-strip">
+          <h4>&#9889; Top Insight</h4>
+          <p>LinkedIn alone can deliver 60% of your &#8377;12 Cr pipeline target. Double your LinkedIn budget in weeks 3–4 when competitor spend typically dips post-month-end.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+  const ttData = {
+    r: { bg:'#D93025', label:'HIGH RISK', title:'§7.3 — Termination Clause', body:'NexaCloud can suspend all services with just 7 days notice if payment is 15 days late. Industry standard is 30+ days. This creates significant operational risk for Meridian.', suggest:'Suggested Comment: "Request extension of payment grace period to 30 calendar days to align with standard enterprise SaaS agreements and Meridian\'s AP cycle."' },
+    w: { bg:'#E37400', label:'NEEDS REVIEW', title:'§4.1 — Data Residency', body:'The 30-day consent window for data replication may conflict with GDPR Article 17 right-to-erasure. Legal review required before sign-off.', suggest:'Suggested Comment: "Clarify whether the 30-day consent window supersedes urgent erasure requests under GDPR Article 17. Suggest adding an exception clause."' },
+    a: { bg:'#1A73E8', label:'AI SUGGESTION', title:'§9.2 — Limitation of Liability', body:'Liability capped at 1x annual fees (₹2.4 Cr). For an agreement of this size and data sensitivity, industry standard is 2x with carve-outs for data breaches.', suggest:'Suggested Comment: "Negotiate liability cap to 2x annual fees (₹4.8 Cr) and add explicit data breach carve-out clause."' }
+  };
+
+  /* Screen switching with fade */
+  function showScreen(n, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('s'+n).classList.add('active');
+    btn.classList.add('active');
+    hideTT();
+    closeShare();
+    if (n === 2) {
+      document.getElementById('pf').style.width = '0';
+      setTimeout(() => { document.getElementById('pf').style.width = '25%'; }, 200);
+    }
+  }
+
+  /* Role switch with fade */
+  function setRole(r, btn) {
+    document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.rc').forEach(c => {
+      c.classList.remove('active','visible');
+    });
+    btn.classList.add('active');
+    const target = document.getElementById('rc-' + r);
+    target.classList.add('active');
+    requestAnimationFrame(() => { target.classList.add('visible'); });
+  }
+
+  /* Tooltip */
+  function showTT(e, type, x, y) {
+    const d = ttData[type], tt = document.getElementById('tt');
+    document.getElementById('tt-badge').textContent = d.label;
+    document.getElementById('tt-badge').style.background = d.bg;
+    document.getElementById('tt-title').textContent = d.title;
+    document.getElementById('tt-body').textContent = d.body;
+    document.getElementById('tt-suggest').textContent = d.suggest;
+    let px = x || (e ? e.clientX + 12 : 420);
+    let py = y || (e ? e.clientY + 12 : 300);
+    if (px + 286 > window.innerWidth) px -= 296;
+    if (py + 220 > window.innerHeight) py -= 230;
+    tt.style.left = px + 'px'; tt.style.top = py + 'px';
+    tt.classList.add('show');
+  }
+
+  function hideTT() { document.getElementById('tt').classList.remove('show'); }
+
+  /* Pulse PDF highlight and sync with AI panel click */
+  function pulseAndShow(id, type, x, y) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.remove('pulsing');
+      void el.offsetWidth; /* trigger reflow to restart animation */
+      el.classList.add('pulsing');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => el.classList.remove('pulsing'), 800);
+    }
+    showTT(null, type, x, y);
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.tooltip') && !e.target.closest('.hr') && !e.target.closest('.hw') && !e.target.closest('.ha') && !e.target.closest('.ci')) hideTT();
+    if (!e.target.closest('.share-pop') && !e.target.closest('.btn-share')) closeShare();
+  });
+
+  /* Brief panels */
+  function toggleBrief(id, btn) {
+    const p = document.getElementById(id);
+    const showing = p.classList.contains('show');
+    document.querySelectorAll('.brief-panel').forEach(x => x.classList.remove('show'));
+    document.querySelectorAll('.brief-btn').forEach(b => {
+      b.textContent = b.textContent.replace('\u25B4', '\u25BE');
+    });
+    if (!showing) {
+      p.classList.add('show');
+      btn.textContent = btn.textContent.replace('\u25BE', '\u25B4');
+    }
+  }
+
+  /* Send reminder */
+  function sendReminder() {
+    showToast('Reminder sent to Raj Patel via email and Slack');
+  }
+
+  /* Search with loading state */
+  function setQ(q) {
+    document.getElementById('si').value = q;
+    document.getElementById('si').focus();
+  }
+
+  function runSearch() {
+    const btn = document.getElementById('srch-btn');
+    const results = document.getElementById('srch-results');
+    const loading = document.getElementById('srch-loading');
+    const fill = document.getElementById('loading-fill');
+    btn.textContent = 'Searching...';
+    btn.disabled = true;
+    results.style.opacity = '0';
+    loading.classList.add('show');
+    fill.classList.remove('run');
+    void fill.offsetWidth;
+    fill.classList.add('run');
+    setTimeout(() => {
+      loading.classList.remove('show');
+      results.style.opacity = '1';
+      btn.textContent = 'Ask AI';
+      btn.disabled = false;
+    }, 700);
+  }
+
+  /* Open in AI Review with toast */
+  function openInReview() {
+    const navBtns = document.querySelectorAll('.nav-btn');
+    showScreen(1, navBtns[0]);
+    showToast('Loaded NexaCloud Enterprise Agreement in AI Review');
+  }
+
+  /* Sales tabs */
+  function showSTab(t, btn) {
+    document.querySelectorAll('.stab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.spane').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('p' + t).classList.add('active');
+  }
+
+  /* Firefly staggered conversion */
+  function doConvert() {
+    const btn = document.getElementById('conv-btn');
+    btn.innerHTML = 'Generating with Adobe Firefly...';
+    btn.disabled = true;
+    document.getElementById('vp').style.display = 'none';
+    setTimeout(() => {
+      document.getElementById('vo').classList.add('show');
+      btn.innerHTML = '&#10003; Generated! <span class="ffbadge">Powered by Adobe Firefly</span>';
+    }, 1400);
+  }
+
+  /* Ask AI — canned response + highlight sync */
+  function handleAsk(e) {
+    if (e.key !== 'Enter') return;
+    const v = e.target.value.trim();
+    if (!v) return;
+    e.target.value = '';
+    const body = document.getElementById('aip-body');
+    const prev = body.querySelector('.ask-response');
+    if (prev) prev.remove();
+    let resp = '', type = null, hlId = null, hlX = 420, hlY = 300;
+    const vl = v.toLowerCase();
+    if (vl.includes('privacy') || vl.includes('gdpr') || vl.includes('data')) {
+      resp = '<strong>Found 1 data privacy clause:</strong> §4.1 Data Residency — the 30-day GDPR consent window is flagged. Click the orange highlight on the PDF to review.';
+      type = 'w'; hlId = 'hw1'; hlY = 300;
+    } else if (vl.includes('risk') || vl.includes('terminat')) {
+      resp = '<strong>Found 1 high-risk clause:</strong> §7.3 Termination — 7-day suspension on 15-day late payment. Industry standard is 30+ days.';
+      type = 'r'; hlId = 'hr1'; hlY = 260;
+    } else if (vl.includes('liab')) {
+      resp = '<strong>Found 1 AI suggestion:</strong> §9.2 Liability Cap at 1x annual fees. Recommend negotiating to 2x with a data breach carve-out.';
+      type = 'a'; hlId = 'ha1'; hlY = 350;
+    } else {
+      resp = '<strong>AI:</strong> Searching for "' + v + '"... No specific matches found. Try "data privacy", "termination risk", or "liability".';
+    }
+    if (type) pulseAndShow(hlId, type, hlX, hlY);
+    const card = document.createElement('div');
+    card.className = 'ask-response';
+    card.innerHTML = resp;
+    body.insertBefore(card, body.firstChild);
+  }
+
+  /* Heatmap row expand */
+  function toggleHRow(id, row) {
+    const detail = document.getElementById(id);
+    const isOpen = detail.classList.contains('show');
+    document.querySelectorAll('.hrow-detail').forEach(d => d.classList.remove('show'));
+    document.querySelectorAll('.hrow').forEach(r => r.classList.remove('expanded'));
+    if (!isOpen) {
+      detail.classList.add('show');
+      row.classList.add('expanded');
+    }
+  }
+
+  /* Use This Response — copy to clipboard */
+  function copyResponse(btn, id) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).catch(() => {});
+    btn.textContent = 'Copied to clipboard!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Use This Response';
+      btn.classList.remove('copied');
+    }, 2000);
+  }
+
+  /* Share popup */
+  function toggleShare() {
+    document.getElementById('share-pop').classList.toggle('show');
+  }
+  function closeShare() {
+    document.getElementById('share-pop').classList.remove('show');
+  }
+
+  /* Toast */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  /* ===== SCREEN 5: CAMPAIGN CREATIVE STUDIO ===== */
+
+  /* Campaign tab switching */
+  function showCTab(n, btn) {
+    document.querySelectorAll('.ctab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.cpane').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('cb' + n).classList.add('active');
+    if (n === '3') { setTimeout(animateChartBars, 250); }
+  }
+
+  /* Brief extraction animation */
+  let extractionDone = false;
+  function startExtraction() {
+    if (extractionDone) return;
+    extractionDone = true;
+    const status = document.getElementById('extract-status');
+    status.textContent = 'Processing...';
+    status.style.color = 'var(--orange)';
+    const s1 = document.getElementById('es1');
+    s1.classList.add('active');
+    setTimeout(() => {
+      s1.classList.remove('active'); s1.classList.add('done');
+      s1.querySelector('.ext-icon').textContent = '✓';
+      document.getElementById('es2').classList.add('active');
+    }, 900);
+    setTimeout(() => {
+      document.getElementById('es2').classList.remove('active'); document.getElementById('es2').classList.add('done');
+      document.getElementById('es2').querySelector('.ext-icon').textContent = '✓';
+      document.getElementById('es3').classList.add('active');
+    }, 1900);
+    setTimeout(() => {
+      document.getElementById('es3').classList.remove('active'); document.getElementById('es3').classList.add('done');
+      document.getElementById('es3').querySelector('.ext-icon').textContent = '✓';
+      status.textContent = 'Complete'; status.style.color = 'var(--teal)';
+      const fields = ['bf1','bf2','bf3','bf4','bf5','bf6','bf7'];
+      fields.forEach((id, i) => { setTimeout(() => { document.getElementById(id).classList.add('revealed'); }, i * 190); });
+      setTimeout(() => { document.getElementById('gen-cta').classList.add('show'); }, fields.length * 190 + 200);
+      showToast('Brief extracted — 7 parameters identified from 18 slides');
+    }, 2900);
+  }
+
+  /* Go to creatives tab */
+  function goToGenerate() {
+    showCTab('2', document.getElementById('ctab2'));
+    showToast('Opening Generate Creatives — brief loaded');
+  }
+
+  /* Generate individual creative */
+  function genCreative(platform) {
+    const btn = document.getElementById(platform + '-gen-btn');
+    const out = document.getElementById(platform + '-out');
+    btn.textContent = 'Generating...';
+    btn.disabled = true;
+    const labels = { ig: 'Instagram', li: 'LinkedIn', yt: 'YouTube', gd: 'Google Display' };
+    setTimeout(() => {
+      out.classList.add('show');
+      btn.textContent = '&#10003; Generated';
+      btn.style.color = 'var(--teal)';
+      btn.style.borderColor = 'var(--teal)';
+      showToast(labels[platform] + ' creative generated — ready to export');
+    }, 900 + Math.floor(Math.random() * 400));
+  }
+
+  /* Generate all platforms with staggered cascade */
+  function generateAll() {
+    const mainBtn = document.getElementById('gen-all-btn');
+    mainBtn.textContent = 'Generating...';
+    mainBtn.disabled = true;
+    const platforms = ['ig','li','yt','gd'];
+    const labels = { ig: 'Instagram', li: 'LinkedIn', yt: 'YouTube', gd: 'Google Display' };
+    platforms.forEach((p, i) => {
+      setTimeout(() => {
+        const pb = document.getElementById(p + '-gen-btn');
+        const po = document.getElementById(p + '-out');
+        pb.textContent = 'Generating...'; pb.disabled = true;
+        setTimeout(() => {
+          po.classList.add('show');
+          pb.textContent = '&#10003; Generated';
+          pb.style.color = 'var(--teal)'; pb.style.borderColor = 'var(--teal)';
+          if (i === platforms.length - 1) {
+            mainBtn.innerHTML = '&#10003; All Generated <span style="font-size:9px;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:3px;">Firefly</span>';
+            mainBtn.style.background = 'linear-gradient(135deg,#00897B,#00BCD4)';
+            showToast('All 4 platform creatives generated — ready for export');
+          }
+        }, 800);
+      }, i * 520);
+    });
+  }
+
+  /* Chart metric data */
+  const metricData = {
+    ctr: {
+      title: 'Predicted CTR vs. Category Average (FinTech B2B)',
+      li:{ val:'3.8%', pct:76 }, ig:{ val:'3.2%', pct:64 }, gd:{ val:'2.4%', pct:48 }, yt:{ val:'1.9%', pct:38 },
+      avgPct:55, avgLabel:'Avg 2.1%', avgNote:'Category average: 2.1% CTR for FinTech B2B (SEMrush benchmark)'
+    },
+    engagement: {
+      title: 'Predicted Engagement Rate vs. Category Average (FinTech B2B)',
+      li:{ val:'5.1%', pct:85 }, ig:{ val:'7.4%', pct:74 }, gd:{ val:'1.1%', pct:22 }, yt:{ val:'4.2%', pct:56 },
+      avgPct:50, avgLabel:'Avg 3.8%', avgNote:'Category average: 3.8% engagement for FinTech B2B (SEMrush benchmark)'
+    },
+    reach: {
+      title: 'Estimated Weekly Reach (Unique Impressions)',
+      li:{ val:'48K', pct:48 }, ig:{ val:'92K', pct:92 }, gd:{ val:'100K+', pct:100 }, yt:{ val:'63K', pct:63 },
+      avgPct:60, avgLabel:'Target 60K', avgNote:'Weekly reach target: 60,000 unique impressions per platform'
+    }
+  };
+  let currentMetric = 'ctr';
+
+  function setMetric(m, btn) {
+    document.querySelectorAll('.msb').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    currentMetric = m;
+    ['li','ig','gd','yt'].forEach(p => { document.getElementById('cb-' + p).style.width = '0%'; });
+    setTimeout(animateChartBars, 120);
+  }
+
+  function animateChartBars() {
+    const d = metricData[currentMetric];
+    document.getElementById('chart-title').textContent = d.title;
+    document.getElementById('v-li').textContent = d.li.val;
+    document.getElementById('v-ig').textContent = d.ig.val;
+    document.getElementById('v-gd').textContent = d.gd.val;
+    document.getElementById('v-yt').textContent = d.yt.val;
+    document.getElementById('cb-li').textContent = d.li.val;
+    document.getElementById('cb-ig').textContent = d.ig.val;
+    document.getElementById('cb-gd').textContent = d.gd.val;
+    document.getElementById('cb-yt').textContent = d.yt.val;
+    const avgLine = document.getElementById('avg-line');
+    avgLine.style.left = d.avgPct + '%';
+    avgLine.querySelector('.chart-avg-label').textContent = d.avgLabel;
+    document.querySelector('.avg-note').innerHTML = '<div class="avg-dot"></div>' + d.avgNote;
+    setTimeout(() => { document.getElementById('cb-li').style.width = d.li.pct + '%'; }, 80);
+    setTimeout(() => { document.getElementById('cb-ig').style.width = d.ig.pct + '%'; }, 200);
+    setTimeout(() => { document.getElementById('cb-gd').style.width = d.gd.pct + '%'; }, 320);
+    setTimeout(() => { document.getElementById('cb-yt').style.width = d.yt.pct + '%'; }, 440);
+  }
+
+  /* Init role panel opacity */
+  document.querySelectorAll('.rc').forEach(rc => {
+    rc.style.transition = 'opacity .15s ease';
+  });
+</script>
+</body>
+</html>
